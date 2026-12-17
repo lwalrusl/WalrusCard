@@ -98,14 +98,27 @@ function goHome(tab) { homeTab = tab; homeScreen(); }
 
 async function logout() { try { await api('/logout', {}); } catch {} clearSession(); authScreen(); }
 
-const gemsChip = () => h('div', { class: 'gems', title: 'Кристаллы — тратятся в лавке' }, '💎 ', h('b', { class: 'gems-val' }, String(store.user.gems)));
-const gearBtn = () => h('button', { class: 'btn btn-icon mm-gear', title: 'Настройки', 'aria-label': 'Настройки', onclick: () => openMenu({
-  items: [
-    { ico: '📖', text: 'Как играть', onclick: () => goHome('rules') },
-    { ico: '📜', text: SECTIONS.changelog, onclick: () => goHome('changelog') },
-    { ico: '🚪', text: 'Выйти из аккаунта', danger: true, onclick: logout },
-  ],
-}) }, '⚙️');
+const HOME_SIGILS = {
+  gem: '<path d="M3 9 7 4h10l4 5-9 11L3 9Zm0 0h18M7 4l2 5 3 11 3-11 2-5"/>',
+  gear: '<circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5m13 0H22M4.9 4.9l2.5 2.5m9.2 9.2 2.5 2.5m0-14.2-2.5 2.5m-9.2 9.2-2.5 2.5"/>',
+  quests: '<path d="M7 3h12v15H9m-2-2V3L4 6v14h12v-2M10 7h6m-6 4h6m-6 4h3"/>',
+  gift: '<path d="M4 10h16v10H4zm-1-3h18v3H3zm9 0v13m0-13C5 7 6 1 9 3c1.7 1 3 4 3 4Zm0 0c7 0 6-6 3-4-1.7 1-3 4-3 4Z"/>',
+};
+const homeSigil = (name) => h('span', { class: 'mm-sigil', 'aria-hidden': 'true',
+  html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" focusable="false">' + HOME_SIGILS[name] + '</svg>',
+});
+const gemsChip = (home = false) => h('div', {
+  class: home ? 'gems mm-gems' : 'gems', title: 'Кристаллы — тратятся в лавке',
+}, home ? homeSigil('gem') : '💎 ', h('b', { class: 'gems-val' }, String(store.user.gems)));
+const gearBtn = (home = false) => h('button', { type: 'button', class: home ? 'mm-settings' : 'btn btn-icon mm-gear',
+  title: 'Настройки', 'aria-label': 'Настройки', onclick: () => openMenu({
+    items: [
+      { ico: '📖', text: 'Как играть', onclick: () => goHome('rules') },
+      { ico: '📜', text: SECTIONS.changelog, onclick: () => goHome('changelog') },
+      { ico: '🚪', text: 'Выйти из аккаунта', danger: true, onclick: logout },
+    ],
+  }),
+}, home ? homeSigil('gear') : '⚙️');
 
 function homeScreen() {
   if (homeTab === 'play' || homeTab === 'friends') mainMenu();
@@ -151,24 +164,27 @@ function mainMenu() {
       item('Слава', null, () => goHome('glory')));
   }
 
-  const questsBtn = h('button', { class: 'mm-tile', onclick: () => questsModal() }, h('span', { class: 'mm-ti' }, '📅'), h('span', {}, 'Задания'));
+  const questProgress = h('span', { class: 'mm-quest-progress' });
+  const questsBtn = h('button', { type: 'button', class: 'mm-ritual', onclick: () => questsModal() },
+    homeSigil('quests'), h('span', {}, 'Задания'), questProgress);
   api('/quests').then((r) => {
     const done = r.quests.filter((x) => x.done).length;
-    questsBtn.lastChild.textContent = `Задания ${done}/${r.quests.length}`;
+    questProgress.textContent = `${done}/${r.quests.length}`;
   }).catch(() => {});
   const giftBtn = u.giftReady
-    ? h('button', { class: 'mm-tile ready', onclick: async () => {
+    ? h('button', { type: 'button', class: 'mm-ritual ready', onclick: async () => {
       try { const r = await api('/daily', {}); store.user = r.user; sound.play('buy'); toast(`🎁 Ежедневный подарок: +${r.gift} 💎`, 'ok'); homeScreen(); } catch (e) { toast(e.message, 'error'); }
-    } }, h('span', { class: 'mm-ti' }, '🎁'), h('span', {}, 'Забрать подарок'))
-    : h('div', { class: 'mm-tile off' }, h('span', { class: 'mm-ti' }, '🎁'), h('span', {}, 'Подарок завтра'));
+    } }, homeSigil('gift'), h('span', {}, 'Забрать подарок'))
+    : h('div', { class: 'mm-ritual off' }, homeSigil('gift'), h('span', {}, 'Подарок завтра'));
 
   setScreen(h('div', { class: 'screen home mm' },
-    h('div', { class: 'mm-top' },
-      h('button', { class: 'mm-me', title: 'Герой, аватар и рубашка', onclick: () => profileModal() },
-        h('span', { html: avatarHTML(u.avatar, 40) }), h('span', { class: 'mm-me-t' }, h('b', {}, u.name), h('small', {}, `побед: ${u.wins}`))),
-      h('div', { class: 'grow' }), gemsChip(), gearBtn()),
+    h('header', { class: 'mm-top' },
+      h('button', { type: 'button', class: 'mm-me', title: 'Герой, аватар и рубашка', onclick: () => profileModal() },
+        h('span', { class: 'mm-crest', html: avatarHTML(u.avatar, 34) }), h('span', { class: 'mm-me-t' }, h('b', {}, u.name), h('small', {}, `побед: ${u.wins}`))),
+      h('div', { class: 'mm-account-tools' }, gemsChip(true), gearBtn(true))),
     h('div', { class: 'mm-scene' }, h('div', { class: 'logo' }, h('span', {}, 'Чернокнижная'), h('span', {}, 'Заварушка'))),
-    h('div', { class: 'mm-side' }, list, h('div', { class: 'mm-tiles' }, questsBtn, giftBtn))));
+    h('div', { class: 'mm-side' }, list, h('div', { class: 'mm-rituals' }, questsBtn, giftBtn))));
+
   loadRooms();
 }
 
