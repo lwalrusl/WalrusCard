@@ -5,6 +5,7 @@ import { store, send } from './api.js';
 import { cardEl, keywordBoxes, zoomCardModal } from './cardview.js';
 import { raceGlyph } from './glyphs.js';
 import { avatarHTML, casterHTML, cardBackHTML, warmCardArt } from './art.js';
+import { casterModelHTML } from './caster-model.js';
 import { CARD_BY_ID, RACES, CARDS } from '/shared/cards.js';
 import { cardLines, plural } from '/shared/text.js';
 const CARDS_BY_NAME = Object.fromEntries(CARDS.map((c) => [c.name, c]));
@@ -960,7 +961,9 @@ function casterSeat(g, p, pos, k) {
   return h('div', { class: `aseat caster ${mine ? 'caster-me' : 'foe'} ${active ? 'current' : ''}`, 'data-pid': p.id,
     style: pos ? { '--x': pos.x.toFixed(1), '--y': pos.y.toFixed(1), '--k': k, '--sc': pos.sc } : null },
     h('div', { class: 'caster-figure' },
-      h('div', { class: 'av-wrap caster-body', html: casterHTML(p.avatar) }),
+      h('div', { class: 'av-wrap caster-body', html: resolving
+        ? casterModelHTML(p.avatar, pos ? (50 - pos.x) / 85 : 0, active)
+        : casterHTML(p.avatar) }),
       h('div', { class: 'caster-hand', 'aria-hidden': 'true', html: resolving && (left || active) ? cardBackHTML(p.cardBack) : null })),
     h('button', { type: 'button', class: 'caster-plate', title: p.name, 'aria-current': active ? 'true' : null,
       'aria-label': `${name}. ${status ? status + '. ' : ''}Здоровье ${p.hp}, щит ${p.shield || 0}, звёзды ${p.score}${resolving ? `, осталось карт ${left}` : ''}. Подробнее`,

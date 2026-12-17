@@ -1,0 +1,8 @@
+:root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#160e10;color:#eee0c8}
+*{box-sizing:border-box}body{display:grid;min-height:100vh;place-items:center;margin:0;padding:24px}
+main{width:min(720px,100%);text-align:center}
+.eyebrow{letter-spacing:.13em;text-transform:uppercase;color:#db9b67;margin-bottom:0;font:700 .82rem/1.5 system-ui,sans-serif}
+h1{font:500 clamp(2rem,7vw,3.8rem)/1.08 Georgia,serif;margin:.15em 0}
+#preview{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:16px;padding:24px 12px}
+#preview .caster{display:grid;justify-items:center;gap:6px;min-width:0;width:100%;--figure-size:clamp(90px,18vw,138px)}
+#preview button{padding:8px;cursor:pointer}
