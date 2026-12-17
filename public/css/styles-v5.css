@@ -1179,3 +1179,120 @@ html .game.v3 .prep-hud :is(.badge, .pile) { background: none; border: 0; box-sh
   .prep-hud .shop-stat .shop-sigil { width: 13px; height: 13px; }
   html .shop-v5 .price-plate:is(.ok,.no) { min-height: 22px; font-size: 13px; }
 }
+
+/* Scroll cards: mark the artwork with ink, not with stacked chrome. */
+html:not([data-theme="kids"]) .cs-side .card .race-badge {
+  top: calc(var(--w) * .026);
+  right: calc(var(--w) * .03);
+  width: calc(var(--w) * .18);
+  height: calc(var(--w) * .145);
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: color-mix(in srgb, var(--race-l) 76%, #f5e1b5);
+  pointer-events: auto;
+}
+html:not([data-theme="kids"]) .cs-side .card .race-badge span {
+  color: inherit;
+  font-size: calc(var(--w) * .107);
+}
+html:not([data-theme="kids"]) .cs-side .card .race-badge .rb-img {
+  width: 63%;
+  height: 75%;
+  color: inherit;
+}
+html:not([data-theme="kids"]) .cs-side .card .card-name { padding-right: calc(var(--w) * .21) !important; }
+
+/* Compact corner engravings: a rounded heater shield and a five-point star. */
+html:not([data-theme="kids"]) .cs-side .card :is(.atk, .vp) {
+  --badge-w: calc(var(--w) * .195);
+  width: var(--badge-w);
+  height: var(--badge-w);
+  bottom: calc(var(--w) * .008);
+  color: #fff0d6;
+  font-size: calc(var(--w) * .108);
+  font-variant-numeric: lining-nums tabular-nums;
+  text-shadow: 0 1px 2px #160c08;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  clip-path: none;
+}
+html:not([data-theme="kids"]) .cs-side .card .atk {
+  left: calc(var(--w) * .007);
+  --badge-engraving: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath d='M18 2.8c4.2 2.7 8.5 3.8 12.6 4.1v10.3c0 6.7-5 12.1-12.6 16-7.6-3.9-12.6-9.3-12.6-16V6.9c4.1-.3 8.4-1.4 12.6-4.1Z' fill='%235b2b25' stroke='%23c39b68' stroke-width='1.3' stroke-linejoin='round'/%3E%3Cpath d='M9.3 9.7c2.9-.5 5.8-1.3 8.7-2.7m8.6 3.4v7.4c0 4.4-2.7 8.1-6.5 10.7' fill='none' stroke='%23e3b67e' stroke-opacity='.54' stroke-width='.85' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+html:not([data-theme="kids"]) .cs-side .card .vp {
+  right: calc(var(--w) * .006);
+  --badge-engraving: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath d='m18 2.7 4.6 9.5 10.5 1.4-7.7 7.4 1.9 10.5-9.3-5-9.3 5L10.6 21l-7.7-7.4 10.5-1.4Z' fill='%23664a28' stroke='%23e0bd79' stroke-width='1.25' stroke-linejoin='round'/%3E%3Cpath d='m18 6.1 3.5 7.6 8.4 1.2m-11.9 9.5-7.3 4 1.5-7.6' fill='none' stroke='%23f8dd9e' stroke-opacity='.58' stroke-width='.8' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+html:not([data-theme="kids"]) .cs-side .card .vp.neg {
+  color: #f0c4e7;
+  --badge-engraving: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath d='m18 2.7 4.6 9.5 10.5 1.4-7.7 7.4 1.9 10.5-9.3-5-9.3 5L10.6 21l-7.7-7.4 10.5-1.4Z' fill='%23432c45' stroke='%23b990b0' stroke-width='1.25' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+html:not([data-theme="kids"]) .cs-side .card :is(.atk, .vp)::before {
+  content: ""; position: absolute; inset: 0;
+  background: var(--badge-engraving) center / contain no-repeat;
+  border: 0; clip-path: none; box-shadow: none;
+}
+html:not([data-theme="kids"]) .cs-side .card :is(.atk, .vp)::after { content: none; }
+html:not([data-theme="kids"]) .cs-side .card :is(.atk, .vp) span {
+  position: relative; z-index: 1;
+  transform: none;
+}
+html:not([data-theme="kids"]) .cs-side .card .atk.per { font-size: calc(var(--w) * .092); }
+
+/* Scroll + signs: color lives in the symbol and value. No swatches around individual effects. */
+html:not([data-theme="kids"]) .cs-side:is(.is-glyph, .is-plate) .card .ic {
+  --effect-ink: #e8dfce;
+  color: var(--effect-ink);
+  height: calc(var(--w) * .105) !important;
+  gap: calc(var(--w) * .013) !important;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  text-shadow: 0 1px 2px #120805, 0 0 4px #120805;
+}
+html:not([data-theme="kids"]) .cs-side:is(.is-glyph, .is-plate) .card .ic .gsvg {
+  filter: drop-shadow(0 1px 1px #120805);
+}
+html:not([data-theme="kids"]) .cs-side:is(.is-glyph, .is-plate) .card .ic :is(b, i, u, .gl, .tg, .gsvg) {
+  color: inherit !important;
+}
+html:not([data-theme="kids"]) .cs-side:is(.is-glyph, .is-plate) .card .ic b {
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: calc(var(--w) * .093) !important;
+  text-shadow: inherit;
+}
+html:not([data-theme="kids"]) .cs-side:is(.is-glyph, .is-plate) .card .ic .tg { opacity: .86; }
+html:not([data-theme="kids"]) .cs-side:is(.is-glyph, .is-plate) .card .ic.red { --effect-ink: #ff9a87; }
+html:not([data-theme="kids"]) .cs-side:is(.is-glyph, .is-plate) .card .ic.gold { --effect-ink: #f8d481; }
+html:not([data-theme="kids"]) .cs-side:is(.is-glyph, .is-plate) .card .ic.green { --effect-ink: #b7e5a1; }
+html:not([data-theme="kids"]) .cs-side:is(.is-glyph, .is-plate) .card .ic.blue { --effect-ink: #b3d5ff; }
+html:not([data-theme="kids"]) .cs-side:is(.is-glyph, .is-plate) .card .ic.steel { --effect-ink: #d3dddf; }
+html:not([data-theme="kids"]) .cs-side:is(.is-glyph, .is-plate) .card .ic.violet { --effect-ink: #e0b8ff; }
+html:not([data-theme="kids"]) .cs-side:is(.is-glyph, .is-plate) .card .ic.sea { --effect-ink: #9adfe0; }
+html:not([data-theme="kids"]) .cs-side:is(.is-glyph, .is-plate) .card .ic.orange { --effect-ink: #ffc294; }
+html:not([data-theme="kids"]) .cs-side:is(.is-glyph, .is-plate) .card .ic.pink { --effect-ink: #f9b9d1; }
+html:not([data-theme="kids"]) .cs-side:is(.is-glyph, .is-plate) .card .ic.rot { --effect-ink: #d5de91; }
+html:not([data-theme="kids"]) .cs-side:is(.is-glyph, .is-plate) .card .ic.kill { --effect-ink: #ebc8ba; }
+html:not([data-theme="kids"]) .cs-side:is(.is-glyph, .is-plate) .card .ic-row:is(.ally, .turn, .ord) {
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding-block: 0 !important;
+}
+html:not([data-theme="kids"]) .cs-side:is(.is-glyph, .is-plate) .card .ic-row .ic-lbl {
+  color: #e4c28e;
+  text-shadow: 0 1px 3px #100905;
+}
+html:not([data-theme="kids"]) .cs-side:is(.is-glyph, .is-plate) .card .ic-row.ord .ord-symbol {
+  width: calc(var(--w) * .095) !important;
+  height: calc(var(--w) * .095) !important;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: color-mix(in srgb, var(--ord) 44%, #fff0ca);
+}
+html:not([data-theme="kids"]) .cs-side:is(.is-glyph, .is-plate) .card .ic-row.ord .ord-symbol .gsvg { color: inherit !important; }
