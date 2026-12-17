@@ -22,3 +22,14 @@ test('missing or invalid avatars and turns fall back to the default miniature', 
   assert.notEqual(casterModelHTML('a4'), casterModelHTML('a5'));
   for (let i=1;i<=14;i++) assert.doesNotMatch(casterModelHTML('a'+i), /NaN|Infinity/);
 });
+
+test('idle and active casters both keep their staff geometry and share the spark origin', () => {
+  const avatar = 'c:wolf.crown.0.1';
+  const idle = casterModelHTML(avatar, -.3);
+  const lit = casterModelHTML(avatar, -.3, true);
+  const count = (svg) => (svg.match(/<polygon/g) || []).length;
+  const tip = (svg) => svg.match(/class="caster-staff-tip" cx="([^"]+)" cy="([^"]+)"/)?.slice(1);
+  assert.ok(tip(idle));
+  assert.deepEqual(tip(idle), tip(lit));
+  assert.equal(count(idle), count(lit));
+});

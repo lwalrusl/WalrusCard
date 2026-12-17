@@ -90,21 +90,6 @@
     linear-gradient(160deg, color-mix(in srgb, var(--caster-color) 45%, #291e27), #24171d 60%, #100c10);
 }
 
-.caster-hand {
-  position: absolute;
-  left: 67%;
-  top: 57%;
-  width: 24%;
-  aspect-ratio: 5 / 7;
-  transform: rotate(18deg);
-  pointer-events: none;
-}
-
-.caster-hand .card-back {
-  padding: 1px;
-  box-shadow: 0 1px 4px #000b;
-}
-
 .caster-plate {
   width: 100%;
   min-width: 0;
@@ -188,10 +173,33 @@ body:has(.game.screen-circle.stage-resolve) #toasts {
   position: fixed;
   z-index: 240;
   pointer-events: none;
+  width: 0;
+  height: 0;
   transform-origin: center;
 }
 
-.caster-flight > .card { --w: var(--pw); margin: 0; }
+.caster-flight::before, .caster-flight::after {
+  content: "";
+  position: absolute;
+  top: 0;
+}
+.caster-flight::before {
+  width: 58px;
+  height: 12px;
+  right: -2px;
+  transform: translateY(-50%);
+  border-radius: 100% 20% 20% 100%;
+  background: linear-gradient(90deg, transparent, #ffa14a88 52%, #ffcd8b);
+  filter: blur(1.7px);
+}
+.caster-flight::after {
+  width: 15px;
+  height: 15px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #fff5d5;
+  box-shadow: 0 0 9px 5px #ffb567, 0 0 22px 9px #eb734a93;
+}
 
 .float.cast-feedback {
   z-index: 95;
@@ -269,4 +277,49 @@ body:has(.game.screen-circle.stage-resolve) #toasts {
 .caster-body > .caster-mesh { pointer-events: none; }
 .caster.current .caster-mesh {
   filter: drop-shadow(0 1px 2px #dc854e90);
+}
+
+
+/* Wide resolve scene: give the models most of the upper half, leaving the pile in the middle. */
+@media (min-width: 1024px) and (min-height: 640px) and (orientation: landscape) {
+  .arena-screen.cast-stage .arena-stage {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .arena-screen.cast-stage .foes {
+    position: relative;
+    grid-row: 1;
+    margin: 4px 3% 0;
+    display: grid;
+    grid-template-columns: repeat(var(--foe-count, 4), minmax(0, 1fr));
+    align-items: start;
+    justify-items: center;
+    gap: 5px;
+  }
+  .arena-screen.cast-stage .foes .caster.foe {
+    --figure-size: clamp(150px, min(19vw, 29dvh), 276px);
+    position: relative;
+    top: auto;
+    left: auto;
+    transform: none;
+    scale: none;
+    width: 100%;
+    max-width: 276px;
+    margin-top: calc((var(--y) - 14) * .55px);
+  }
+  .arena-screen.cast-stage .caster-figure { max-width: 100%; }
+  .arena-screen.cast-stage .caster-plate { max-width: 166px; }
+  .arena-screen.cast-stage .arena-stage .ct-center {
+    position: relative;
+    grid-row: 2;
+    inset: auto;
+    transform: none;
+    align-self: center;
+    justify-self: center;
+  }
+  .arena-screen.cast-stage .caster.caster-me {
+    --figure-size: clamp(140px, min(17vw, 25dvh), 240px);
+    left: 18%;
+    width: 24%;
+  }
 }

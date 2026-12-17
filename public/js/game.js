@@ -963,8 +963,7 @@ function casterSeat(g, p, pos, k) {
     h('div', { class: 'caster-figure' },
       h('div', { class: 'av-wrap caster-body', html: resolving
         ? casterModelHTML(p.avatar, pos ? (50 - pos.x) / 85 : 0, active)
-        : casterHTML(p.avatar) }),
-      h('div', { class: 'caster-hand', 'aria-hidden': 'true', html: resolving && (left || active) ? cardBackHTML(p.cardBack) : null })),
+        : casterHTML(p.avatar) })),
     h('button', { type: 'button', class: 'caster-plate', title: p.name, 'aria-current': active ? 'true' : null,
       'aria-label': `${name}. ${status ? status + '. ' : ''}Здоровье ${p.hp}, щит ${p.shield || 0}, звёзды ${p.score}${resolving ? `, осталось карт ${left}` : ''}. Подробнее`,
       onclick: () => casterDetails(p.id) },
@@ -983,7 +982,7 @@ function circleScreen(g, A) {
   for (let k = meIdx < 0 ? 0 : 1; k < n; k++) foes.push(g.players[((meIdx < 0 ? 0 : meIdx) + k) % n]);
   // opponents stand across the arena on an arc in front of me
   const m = foes.length;
-  const foeWrap = (els) => h('div', { class: `foes n${foes.length}` }, els);
+  const foeWrap = (els) => h('div', { class: `foes n${foes.length}`, style: { '--foe-count': Math.max(1, m) } }, els);
   const foeEls = foes.map((p, k) => {
     const deg = m === 1 ? 270 : 200 + (140 * k) / (m - 1);
     const a = (deg * Math.PI) / 180;
@@ -1010,7 +1009,7 @@ function circleScreen(g, A) {
       h('span', {}, wait.length ? `Ждём: ${wait.map((p) => p.name).join(', ')}` : 'Начинаем…'),
       A.me !== SPECTATOR && (A.me.queue || []).length ? h('div', { class: 'my-queue-mini' }, (A.me.queue || []).map((c) => cardEl(c.id, { cls: 'tiny', skin: skinFor(A.me, c.id) }))) : null);
   }
-  return h('div', { class: 'screen circle-screen arena-screen' },
+  return h('div', { class: `screen circle-screen arena-screen ${g.stage === 'resolve' ? 'cast-stage' : ''}` },
     h('div', { class: 'arena-stage' },
       h('div', { class: 'arena-rune' }),
       foeWrap(foeEls),
@@ -1020,12 +1019,16 @@ function circleScreen(g, A) {
 }
 const PILE_FLIGHT_MS = 460;
 
-// The newest card on the pile flies in from its owner.
+// A spell leaves the staff as a spark; the actual card appears only at the destination.
 function animatePile(root, g) {
   const top = root.querySelector('.pile-top .card');
-  if (!top) { if (g.stage !== 'resolve') prevPileTop = null; return; }
-  const { uid, owner } = top.parentElement.dataset;
   const previous = document.querySelector('.caster-flight');
+  if (!top) {
+    previous?.remove();
+    if (g.stage !== 'resolve') prevPileTop = null;
+    return;
+  }
+  const { uid, owner } = top.parentElement.dataset;
   if (uid === prevPileTop) {
     if (previous?.dataset.uid === uid) top.classList.add('landing-card');
     return;
@@ -1034,40 +1037,51 @@ function animatePile(root, g) {
   const first = prevPileTop === null && (g.pile || []).length > 1;
   prevPileTop = uid;
   if (first || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const seat = root.querySelector(`.caster[data-pid="${owner}"]`);
-  const hand = seat?.querySelector('.caster-hand');
-  if (!hand) return;
-  const a = hand.getBoundingClientRect(), b = top.getBoundingClientRect();
-  if (!a.width || !b.width) return;
-  const dx = a.left + a.width / 2 - (b.left + b.width / 2);
-  const dy = a.top + a.height / 2 - (b.top + b.height / 2);
-  const direction = dx > 0 ? 1 : -1;
-  const arc = Math.max(10, Math.min(42, Math.hypot(dx, dy) * .17, a.top / 3));
+  const seat = [...root.querySelectorAll('.caster[data-pid]')].find(el => el.dataset.pid === owner);
+  const tip = seat?.querySelector('.caster-staff-tip');
+  const body = seat?.querySelector('.caster-body');
+  if (!tip || !body || typeof body.animate !== 'function') return;
+  const a = tip.getBoundingClientRect(), b = top.getBoundingClientRect();
+  if (!a.width || !b.width || !b.height) return;
+  const sx = a.left + a.width / 2, sy = a.top + a.height / 2;
+  const tx = b.left + b.width / 2, ty = b.top + b.height / 2;
+  const dx = tx - sx, dy = ty - sy;
+  const arc = Math.max(6, Math.min(62, Math.hypot(dx, dy) * .22, sy * .42));
+  const direction = dx < 0 ? -1 : 1;
   const layer = h('div', { class: 'caster-flight', 'data-uid': uid, 'aria-hidden': 'true',
-    style: { left: b.left + 'px', top: b.top + 'px', '--pw': b.width + 'px' } }, top.cloneNode(true));
+    style: { left: sx + 'px', top: sy + 'px' } });
   document.body.append(layer);
   top.classList.add('landing-card');
-  seat.querySelector('.caster-body').animate([
+  tip.animate([{ opacity: 0 }, { opacity: 1, offset: .1 }, { opacity: 0 }], 240);
+  body.animate([
     { transform: 'none' },
-    { transform: `translate(${direction * 3}px, -2px) rotate(${direction * 7}deg)`, offset: .22 },
-    { transform: `translate(${-direction * 5}px, -4px) rotate(${-direction * 10}deg)`, offset: .5 },
+    { transform: `translate(${direction * 3}px, -2px) rotate(${direction * 4}deg)`, offset: .24 },
     { transform: 'none' },
   ], { duration: PILE_FLIGHT_MS, easing: 'ease-out' });
-  hand.animate([{ opacity: 0 }, { opacity: 0, offset: .75 }, { opacity: 1 }], PILE_FLIGHT_MS);
-  const pose = (x, y, scale, angle) => ({ transform: `translate(${x}px, ${y}px) rotate(${angle}deg) scale(${scale})` });
-  layer.animate([
-    pose(dx, dy, a.width / b.width, direction * 34),
-    { ...pose(dx * .72, dy * .72 - arc, .56, direction * 21), offset: .34 },
-    { ...pose(dx * .21, dy * .21 - arc * .58, .94, -direction * 8), offset: .74 },
-    pose(0, 0, 1, 0),
-  ], { duration: PILE_FLIGHT_MS, easing: 'cubic-bezier(.25, .6, .35, 1)', fill: 'both' }).onfinish = () => {
+  const point = (t, scale, opacity) => {
+    const x = t * dx, y = t * dy - 4 * arc * t * (1 - t);
+    const heading = Math.atan2(dy - 4 * arc * (1 - 2 * t), dx);
+    return { transform: `translate(${x}px,${y}px) rotate(${heading}rad) scale(${scale})`, opacity };
+  };
+  const reveal = () => {
     if (!layer.isConnected) return;
     layer.remove();
     const landed = root.querySelector('.pile-top .landing-card');
     if (landed?.parentElement.dataset.uid !== uid) return;
     landed.classList.remove('landing-card');
-    FX.burst(b.left + b.width / 2, b.top + b.height / 2, { colors: ['#fde68a', '#fff7ae', '#c4b5fd'], count: 8, spread: 44, size: 5, shape: 'star', life: 420 });
+    landed.animate(
+      [{ opacity: .14, scale: '.74' }, { opacity: 1, scale: '1.035', offset: .68 }, { opacity: 1, scale: '1' }],
+      { duration: 155, easing: 'ease-out' },
+    );
+    FX.burst(tx, ty, { colors: ['#ffbd70', '#fff5cc', '#c4b5fd'], count: 8, spread: 40, size: 5, shape: 'star', life: 360 });
   };
+  const flight = layer.animate([
+    point(0, .35, 0), { ...point(.11, .8, 1), offset: .18 },
+    { ...point(.45, .96, 1), offset: .45 }, { ...point(.77, 1, 1), offset: .68 },
+    { ...point(1, .95, .95), offset: .91 }, point(1, 1.38, 0),
+  ], { duration: PILE_FLIGHT_MS, easing: 'ease-out', fill: 'both' });
+  flight.onfinish = reveal;
+  flight.oncancel = reveal;
   sound.play('swish');
 }
 

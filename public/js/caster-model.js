@@ -77,17 +77,18 @@ function figureMesh(info, active) {
   } else if (info.kind==='unicorn') {
     solid(0,.17,[[1.56,.068,.068],[1.81,.033,.036],[1.94,.009,.009]],brass,5);
   }
-  if(active) {
-    solid(.39,.27,[[.28,.03,.03],[1.17,.032,.031],[1.26,.058,.053]],'#b07951',6);
-    solid(.39,.27,[[1.23,.05,.045],[1.33,.115,.106],[1.42,.09,.08],[1.49,.017,.021]],fire,6);
-  }
+  // The staff remains in the same hand and position throughout the round.
+  solid(.39,.27,[[.28,.032,.033],[1.17,.035,.034],[1.26,.061,.055]],'#b07951',6);
+  solid(.39,.27,[[1.23,.052,.045],[1.33,.102,.094],[1.42,.082,.08],[1.49,.017,.021]],
+    active?fire:'#8a674e',6);
   return mesh;
 }
 
 function renderMesh(mesh, yaw) {
   const c=Math.cos(yaw),s=Math.sin(yaw),pitch=.26,cp=Math.cos(pitch),sp=Math.sin(pitch);
   const rotate=([x,y,z])=>[x*c+z*s,(y-1.03)*cp-(z*c-x*s)*sp,(z*c-x*s)*cp+(y-1.03)*sp];
-  const project=([x,y,z])=>{const k=35/(1-z*.15);return [(42+x*k).toFixed(2),(45-y*k).toFixed(2)].join(',');};
+  const project=([x,y,z])=>{const k=35/(1-z*.15);return [(42+x*k).toFixed(2),(45-y*k).toFixed(2)];};
+  const [tipX,tipY]=project(rotate([.39,1.44,.32]));
   const faces=mesh.map(({pts,c})=>{
     const p=pts.map(rotate), a=p[0], b=p[1], d=p[2];
     const u=b.map((v,i)=>v-a[i]),v=d.map((q,i)=>q-a[i]);
@@ -97,7 +98,8 @@ function renderMesh(mesh, yaw) {
     return {points:p.map(project).join(' '),fill:scale(c,light),depth:p.reduce((sum,q)=>sum+q[2],0)/p.length};
   }).sort((a,b)=>a.depth-b.depth);
   return '<svg class="caster-mesh" viewBox="0 0 84 87" aria-hidden="true" focusable="false">' +
-    faces.map(f=>'<polygon points="'+f.points+'" fill="'+f.fill+'" stroke="'+f.fill+'" stroke-width=".34"/>').join('') + '</svg>';
+    faces.map(f=>'<polygon points="'+f.points+'" fill="'+f.fill+'" stroke="'+f.fill+'" stroke-width=".34"/>').join('') +
+    '<circle class="caster-staff-tip" cx="'+tipX+'" cy="'+tipY+'" r="1.8" fill="#ffce87" opacity="0"/>' + '</svg>';
 }
 
 export function casterModelHTML(code, turn=0, active=false) {
