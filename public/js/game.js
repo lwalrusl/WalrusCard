@@ -601,7 +601,9 @@ function hud(g, A, { coins = false } = {}) {
   const me = A.me;
   return h('div', { class: 'hud', 'data-pid': me.id },
     h('div', { class: 'portrait' }, h('div', { class: 'av-wrap', html: avatarHTML(me.avatar, 60) }), heartGem(me)),
-    h('div', { class: 'hud-col' }, h('div', { class: 'opp-name' }, me.name), hpBar(me), playerBadges(g, me)),
+    h('div', { class: 'hud-col' }, h('div', { class: 'opp-name' }, me.name),
+      coins ? (me.shield ? h('span', { class: 'shop-shield', title: SHIELD_HINT }, `🛡️${me.shield}`) : null) : hpBar(me),
+      playerBadges(g, me)),
     coins ? walletBox(me, A, g) : null,
     mePiles(me));
 }
@@ -641,7 +643,7 @@ const WHEEL = '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#
   + '<circle cx="50" cy="50" r="10" fill="#e9b949" stroke="#2b1a0e" stroke-width="3"/></svg>';
 function patchShop(current, next) {
   current.querySelector('.stall').classList.toggle('frozen', next.querySelector('.stall').classList.contains('frozen'));
-  for (const selector of ['.hint-line', '.stall-head', '.stall-actions', '.scr-bottom']) {
+  for (const selector of ['.stall-head', '.scr-bottom']) {
     current.querySelector(selector).replaceWith(next.querySelector(selector));
   }
   for (const selector of ['.stall-goods', '.stall-special']) {
@@ -671,6 +673,14 @@ function patchShop(current, next) {
   return current;
 }
 
+const SHOP_SIGILS = {
+  refresh: '<path d="M19.5 8a8 8 0 0 0-13.2-2L3.5 9m0-5v5h5m-4 7a8 8 0 0 0 13.2 2l2.8-3m0 5v-5h-5"/>',
+  freeze: '<path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 3 3-3M9 20l3-3 3 3M4 10l4.3-.9-1.2-4.2m12.9 9.1-4.3.9 1.2 4.2M4 14l4.3.9-1.2 4.2m12.9-9.1-4.3-.9 1.2-4.2"/>',
+};
+const shopSigil = name => h('span', { class: 'shop-sigil', 'aria-hidden': 'true',
+  html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" focusable="false">' + SHOP_SIGILS[name] + '</svg>',
+});
+
 function shopScreen(g, A) {
   const me = A.me;
   const buy = (where, idx) => {
@@ -698,17 +708,14 @@ function shopScreen(g, A) {
     });
   };
   const wildCost = effCost(g, me, 'wild');
-  const refreshOk = A.wallet >= (g.refreshCost || 1);
+  const refreshCost = g.refreshCost || 1;
+  const refreshOk = A.wallet >= refreshCost;
   const cheapest = cheapestBuy(g, me);
   const leave = async () => {
     if (me.coins > 0 && cheapest <= A.wallet && !(await confirmDialog(`У тебя ${me.coins} 🪙 — они сгорят, когда торговец уедет. Точно всё?`, 'Да, всё', 'Ещё покупаю'))) return;
     sound.play('end');
     send('game:action', { type: 'leaveShop' });
   };
-  let hint;
-  if (A.wallet <= 0) hint = 'Монет нет — отпусти торговца';
-  else if (cheapest <= A.wallet) hint = coarse() ? `${A.wallet} 🪙 · тяни вниз — купить · нажми — прочитать` : `${A.wallet} 🪙 · жми «Купить» под картой`;
-  else hint = `${A.wallet} 🪙 · не хватает — обнови 🔄 или заморозь ❄️ товар`;
   // a good on the counter: the card and a price plate under it (clicking either buys)
   const good = (c, where, idx, label) => {
     if (!c) return h('div', { class: 'good empty' }, h('div', { class: 'card-slot empty shop-slot' }, h('span', {}, 'Куплено')),
@@ -723,8 +730,19 @@ function shopScreen(g, A) {
         ok ? `Купить · ${cost} 🪙` : `${cost} 🪙`));
   };
   const races = g.races || [];
+  const freezeLabel = me.frozen ? 'Разморозить' : 'Заморозить';
+  const actions = h('div', { class: 'stall-actions', role: 'group', 'aria-label': 'Управление товаром' },
+    h('button', { type: 'button', class: 'shop-btn shop-icon-btn refresh', disabled: !refreshOk,
+      'aria-label': `Обновить товар. Цена: ${refreshCost}`,
+      title: g.marketDeckCount ? `Обновить товар за ${refreshCost} 🪙` : `Привезти товар новой ночи за ${refreshCost} 🪙`,
+      onclick: () => { send('game:action', { type: 'refresh' }); sound.play('flip'); },
+    }, shopSigil('refresh'), h('span', { class: 'shop-refresh-cost', 'aria-hidden': 'true' }, `${refreshCost} 🪙`)),
+    h('button', { type: 'button', class: `shop-btn shop-icon-btn freeze ${me.frozen ? 'on' : ''}`,
+      'aria-pressed': String(!!me.frozen), 'aria-label': freezeLabel,
+      title: me.frozen ? freezeLabel : 'Заморозить: в следующем раунде товар останется тем же',
+      onclick: () => { send('game:action', { type: 'freeze' }); sound.play('pop'); },
+    }, shopSigil('freeze')));
   return h('div', { class: 'screen shop-screen shop-v5' },
-    h('div', { class: 'hint-line' }, hint, g.income ? h('small', { class: 'income-note', title: 'В начале каждого раунда капище платит всем монеты' }, ` · след. раунд +${g.income} 🪙`) : null),
     h('div', { class: 'stall-zone' },
       h('div', { class: `stall ${me.frozen ? 'frozen' : ''}` },
         h('div', { class: 'stall-head' },
@@ -732,16 +750,14 @@ function shopScreen(g, A) {
             h('span', { class: 'rm-lbl' }, 'Расы ночи:'),
             races.map((r) => h('span', { class: 'rm-chip', style: { '--race': RACES[r].color }, title: `${RACES[r].name}: ${RACES[r].desc}. У тебя карт: ${A.ownedRace[r] || 0}` },
               h('i', { html: raceGlyph(r, RACES[r].icon) }), h('b', {}, RACES[r].name), A.ownedRace[r] ? h('small', {}, '×' + A.ownedRace[r]) : null))) : null,
-          h('span', { class: 'deck-left', title: 'При пустой колоде товар новой ночи можно привезти сразу или дождаться следующего раунда' }, `🌒 ночь ${g.night || 1} · в колоде ${g.marketDeckCount}`)),
+          h('div', { class: 'stall-meta' },
+            h('span', { class: 'deck-left', title: 'При пустой колоде товар новой ночи можно привезти сразу или дождаться следующего раунда' }, `🌒 ночь ${g.night || 1} · в колоде ${g.marketDeckCount}`),
+            actions)),
         h('div', { class: 'stall-row my-shop' },
           h('div', { class: 'stall-goods' }, (me.shop || []).map((c, i) => good(c, 'shop', i))),
           h('div', { class: 'stall-special' },
             good(me.legend, 'legend', 0, null),
-            good({ id: 'wild' }, 'wild', 0, '🌀 Всегда есть'))),
-        h('div', { class: 'stall-actions' },
-          h('button', { class: 'shop-btn', disabled: !refreshOk, title: g.marketDeckCount ? 'Торговец выложит другой товар' : 'Торговец сразу привезёт товар новой ночи', onclick: () => { send('game:action', { type: 'refresh' }); sound.play('flip'); } }, `🔄 Другой товар · ${g.refreshCost || 1} 🪙`),
-          h('button', { class: `shop-btn freeze ${me.frozen ? 'on' : ''}`, 'aria-pressed': String(!!me.frozen), title: me.frozen ? 'Разморозить' : 'Заморозить: в следующем раунде товар останется тем же',
-            onclick: () => { send('game:action', { type: 'freeze' }); sound.play('pop'); } }, me.frozen ? '❄️ Заморожено до завтра' : '❄️ Заморозить')))),
+            good({ id: 'wild' }, 'wild', 0, '🌀 Всегда есть'))))),
     h('div', { class: 'scr-bottom' },
       hud(g, A, { coins: true }),
       h('button', { class: 'btn btn-primary btn-leave leave-shop', title: 'Горячая клавиша: Enter', onclick: leave }, 'Отпустить торговца ➜')),

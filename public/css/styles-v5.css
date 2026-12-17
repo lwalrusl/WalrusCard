@@ -204,33 +204,14 @@ html:not([data-theme="kids"]) .is-line .card:has(.ic-dense) .card-art { height: 
 .shop-screen.shop-v5 { display: flex !important; flex-direction: column; grid-template-columns: none !important; --sw: min(calc((100vw - 150px) / 7.6), calc((100dvh - 270px) / 1.42 - 32px), 220px); }
 .shop-v5 .stall-zone { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 6px 10px; }
 .shop-v5 .stall {
-  position: relative; display: flex; flex-direction: column; gap: 10px; padding: 12px 16px 12px; max-width: 100%;
-  background: url(/img/noise.svg), linear-gradient(180deg, rgba(36, 26, 20, .94), rgba(16, 11, 8, .96)); background-size: 120px, auto;
-  border: 1px solid #000; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(168, 135, 77, .5), 0 18px 40px rgba(0, 0, 0, .7);
+  position: relative; display: flex; flex-direction: column; gap: 8px; padding: 8px 12px 10px; max-width: 100%;
+  background: linear-gradient(180deg, #130e0b26, #130e0b8c 46%, #130e0b26);
 }
-/* a scalloped valance over the counter */
-.shop-v5 .stall::before { content: ''; position: absolute; left: -6px; right: -6px; top: -14px; height: 16px; border-radius: 3px 3px 0 0;
-  background: radial-gradient(circle at 50% 0, #3a1410 0 70%, transparent 72%) 0 100% / 28px 14px repeat-x, linear-gradient(180deg, #4a1a14, #2a0e0a);
-  box-shadow: 0 2px 0 #000; }
 .shop-v5 .stall.frozen {
-  background: url(/img/noise.svg), linear-gradient(160deg, #304957, #172b3b 54%, #101e2b);
-  background-size: 120px, auto;
-  box-shadow: 0 0 24px rgba(137, 213, 248, .45), 0 18px 40px rgba(0, 0, 0, .7);
-}
-.shop-v5 .stall.frozen::before {
-  background: radial-gradient(circle at 50% 0, #b9e8ff 0 66%, transparent 72%) 0 100% / 28px 14px repeat-x;
-  box-shadow: none;
-}
-.shop-v5 .stall.frozen::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  border-radius: inherit;
-  background: linear-gradient(155deg, rgba(203, 239, 255, .26), transparent 28%, transparent 72%, rgba(166, 226, 251, .22));
+  background: linear-gradient(180deg, #12202b36, #12202b8c 46%, #12202b26);
 }
 .screen-exit.exit-shop { animation: stallExit var(--exit-duration) ease-in both; }
-.exit-shop .shop-v5 :is(.scr-bottom, .hint-line) { animation: none; }
+.exit-shop .shop-v5 .scr-bottom { animation: none; }
 @keyframes stallExit { to { opacity: 0; transform: translateY(28px); } }
 .stall-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; color: #e6dcc6; font-size: 14px; }
 .race-mix { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
@@ -242,7 +223,7 @@ html:not([data-theme="kids"]) .is-line .card:has(.ic-dense) .card-art { height: 
 .shop-v5 .deck-left { color: #cdbd9c; white-space: nowrap; opacity: .85; }
 .stall-row { display: flex; align-items: flex-end; gap: 14px; }
 .stall-goods, .stall-special { display: flex; align-items: flex-end; gap: clamp(6px, 1vw, 14px); }
-.stall-special { padding-left: 14px; border-left: 1px dashed rgba(168, 135, 77, .45); }
+.stall-special { padding-left: 5px; }
 .good { display: flex; flex-direction: column; align-items: center; gap: 6px; position: relative; }
 .good-label { font-family: var(--title); font-size: 13px; color: #d8c08a; white-space: nowrap; }
 .shop-v5 .good .card { --w: var(--sw); }
@@ -252,7 +233,11 @@ html:not([data-theme="kids"]) .is-line .card:has(.ic-dense) .card-art { height: 
 .price-plate.ok:hover { filter: brightness(1.15); }
 .price-plate.no { background: #1c1612; color: #8c7656; box-shadow: inset 0 0 0 1px rgba(140, 118, 86, .35); cursor: help; }
 .good.empty .price-plate { visibility: hidden; }
-.stall-actions { display: flex; justify-content: center; gap: 14px; }
+.stall-meta { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 5px 12px; margin-inline-start: auto; }
+.stall-actions { display: flex; align-items: center; gap: 5px; }
+.shop-sigil { flex: none; display: inline-flex; width: 21px; height: 21px; }
+.shop-sigil svg { width: 100%; height: 100%; }
+.shop-refresh-cost { font: 800 14px/1 var(--sans, sans-serif); font-variant-numeric: tabular-nums; }
 .shop-v5 .shop-card.affordable { box-shadow: 0 0 0 2px #d8c08a, 0 0 14px rgba(216, 192, 138, .45), 0 6px 12px rgba(0, 0, 0, .6); }
 .shop-v5 .shop-card.affordable:not(.flip-in) { animation: none; }
 /* phones (portrait): goods wrap three to a row, the special ones join the flow */
@@ -260,9 +245,9 @@ html:not([data-theme="kids"]) .is-line .card:has(.ic-dense) .card-art { height: 
   .shop-screen.shop-v5 { --sw: min(calc((100vw - 40px) / 3.25), calc((100dvh - 300px) / 3 / 1.42 - 18px), 170px); }
   .shop-v5 .stall { padding: 10px 8px; gap: 8px; width: 100%; }
   .stall-row, .stall-goods, .stall-special { display: contents; }
-  .shop-v5 .stall-row + .stall-actions { margin-top: 2px; }
   .shop-v5 .stall { display: grid; grid-template-columns: repeat(3, auto); justify-content: center; column-gap: 8px; row-gap: 8px; }
-  .shop-v5 .stall-head, .shop-v5 .stall-actions { grid-column: 1 / -1; }
+  .shop-v5 .stall-head { grid-column: 1 / -1; }
+  .shop-v5 .stall-meta { gap: 4px 8px; }
   .stall-head { font-size: 12px; }
   .rm-lbl { display: none; }
   .rm-chip b { display: none; }
@@ -1072,3 +1057,67 @@ html:not([data-theme="kids"]) .results :is(.lore, .res-cheer) { color: var(--bon
 html:not([data-theme="kids"]) .results :is(.res-title, .pod.me .pod-name) { color: var(--gold-l); text-shadow: none; }
 html:not([data-theme="kids"]) .results :is(.pod-name, .res-player, .title-chip span) { color: var(--bone); }
 html:not([data-theme="kids"]) .results .title-chip { background: rgba(255, 240, 210, .08); border: 0; border-radius: 12px; }
+
+
+/* Reuse the game's warm brass and dark wood instead of bright layered pills. */
+.shop-v5 .stall-actions .shop-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  border-radius: 6px;
+  padding: 4px 9px;
+  text-shadow: none;
+}
+html .shop-v5 .stall-actions .shop-icon-btn { background: #261b14e6; color: #e9c68b; }
+html .shop-v5 .stall-actions .shop-icon-btn:hover:not(:disabled) { background: #3a2a1ce6; }
+html .shop-v5 .stall-actions .shop-icon-btn.freeze { color: #c9dde4; }
+html .shop-v5 .stall-actions .shop-icon-btn.freeze.on {
+  background: #314d5f;
+  color: #f0fbff;
+  outline: 1px solid #9eb9c4;
+  outline-offset: -2px;
+  animation: none;
+}
+.shop-v5 :is(.shop-icon-btn, .price-plate, .btn-leave):focus-visible {
+  outline: 2px solid #f1d098;
+  outline-offset: 2px;
+}
+html:not([data-theme="kids"]) .shop-v5 .price-plate.ok {
+  background: #412820;
+  color: #f6e1ba;
+  border: 1px solid #a4774d;
+  border-radius: 4px;
+  box-shadow: none;
+}
+html:not([data-theme="kids"]) .shop-v5 .price-plate.ok:hover { background: #58372a; filter: none; }
+html:not([data-theme="kids"]) .shop-v5 .btn-leave, html:not([data-theme="kids"]) .shop-v5 .btn-leave:hover:not(:disabled) {
+  background: #6a3327;
+  color: #ffe4b9;
+  box-shadow: none !important;
+  border-radius: 5px;
+}
+html:not([data-theme="kids"]) .shop-v5 .btn-leave:hover:not(:disabled) { background: #7e4030; }
+html .shop-v5 .hud {
+  background: linear-gradient(90deg, #120e0bef, #120e0bcf 78%, #120e0b64);
+  border: 0;
+  box-shadow: none;
+  border-radius: 6px;
+}
+.shop-v5 .hud-col { min-width: 0; flex: 0 1 auto; }
+html .shop-v5 .hud :is(.purse, .score-chip, .mini-empty, .badge, .pile) {
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+html .shop-v5 .hud .mini-empty {
+  border: 1px dashed #c3a16b68;
+  border-radius: 4px;
+}
+.shop-v5 .hud .pile:hover { color: #fff0cd; }
+.shop-v5 .shop-shield { color: #c9dde4; font-weight: 700; }
+@media (max-height: 540px) and (orientation: landscape) {
+  .shop-v5 .stall-actions .shop-icon-btn { min-block-size: 38px; }
+}
