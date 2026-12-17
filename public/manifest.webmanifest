@@ -1,0 +1,12 @@
+{
+  "name": "Чернокнижная Заварушка",
+  "short_name": "Заварушка",
+  "lang": "ru",
+  "start_url": "/",
+  "display": "fullscreen",
+  "background_color": "#0d0a08",
+  "theme_color": "#0d0a08",
+  "icons": [
+    { "src": "/img/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

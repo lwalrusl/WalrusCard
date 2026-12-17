@@ -1,0 +1,28 @@
+// Scenario: matchmaking — X finds nothing and creates a public room, Y finds X's room. Quick phrases broadcast.
+import { io } from 'socket.io-client';
+const BASE = process.argv[2] || 'http://localhost:3000';
+const rnd = Math.random().toString(36).slice(2, 6);
+const call = async (p, b) => (await fetch(BASE + '/api' + p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) })).json();
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const X = await call('/register', { name: 'Ищу' + rnd, password: 'pw123' });
+const Y = await call('/register', { name: 'Найду' + rnd, password: 'pw123' });
+const x = io(BASE, { auth: { token: X.token }, transports: ['websocket'] });
+const y = io(BASE, { auth: { token: Y.token }, transports: ['websocket'] });
+let xr = null, yr = null; const phrases = [];
+x.on('room', (r) => (xr = r)); y.on('room', (r) => (yr = r)); x.on('phrase', (p) => phrases.push(p.text));
+await wait(400);
+x.emit('room:find');
+for (let i = 0; i < 40 && !xr; i++) await wait(50);
+y.emit('room:find');
+for (let i = 0; i < 40 && !yr; i++) await wait(50);
+console.log('X room', xr?.code, 'Y room', yr?.code, 'seats', yr?.seats.length);
+if (!xr || xr.code !== yr?.code) throw new Error('matchmaking failed');
+y.emit('phrase', 1);
+await wait(300);
+console.log('phrases received by X:', phrases);
+if (!phrases.length) throw new Error('phrase not received');
+x.emit('room:leave'); y.emit('room:leave');
+await wait(200);
+x.close(); y.close();
+console.log('FIND OK');
+process.exit(0);

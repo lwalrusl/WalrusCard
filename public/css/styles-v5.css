@@ -1,0 +1,954 @@
+/* =====================================================================
+   Итерация 12: варианты вида карт и значков. Включаются классом на <body> (в игре — из «Меню»)
+   или на обёртке (страницы-макеты /dev/mockups-*.html).
+   Карты:   cs-grim (А «Гримуар»), cs-icon (Б «Икона»), cs-clean (В «Ясный»), cs-lubok (Г «Лубок»)
+   Значки:  is-plate (1 «Плашки»), is-glyph (2 «Знаки»), is-medal (3 «Медали»), is-line (4 «Строки»)
+   ===================================================================== */
+:root { --D: 1; }
+.ic .gl, .ic .tg, .ic em, .ic-lbl em { display: none; }
+.gsvg { width: 1em; height: 1em; display: block; flex-shrink: 0; }
+
+/* ---------------- ЗНАЧКИ ---------------- */
+/* 2. «Знаки»: те же плашки, но собственные одноцветные рисунки вместо эмодзи — одинаково на любом устройстве */
+.is-glyph .ic i, .is-glyph .ic u { display: none; }
+.is-glyph .ic .gl, .is-glyph .ic .tg { display: inline-flex; }
+.is-glyph .ic .gl { font-size: calc(var(--w) * .12); color: #f6ecd6; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .6)); }
+.is-glyph .ic .tg { font-size: calc(var(--w) * .085); color: #f6ecd6; opacity: .9; margin-left: calc(var(--w) * .008); }
+.is-glyph .ic.gold .gl, .is-glyph .ic.gold .tg, .is-glyph .ic.per .gl { color: #2a1a08; filter: none; }
+.is-glyph .ic.per { color: #4f0d08; }
+.is-glyph .ic-lbl .gsvg { width: calc(var(--w) * .1); height: calc(var(--w) * .1); color: #3b2a1a; }
+
+/* 3. «Медали»: круглые жетоны — большая цифра на фоне рисунка, цель маленьким значком в углу */
+.is-medal .ic-row { gap: calc(var(--w) * .03); }
+.is-medal .ic {
+  position: relative; display: inline-grid; place-items: center; width: calc(var(--w) * .23); height: calc(var(--w) * .23); padding: 0; gap: 0;
+  border-radius: 50%; box-shadow: inset 0 0 0 calc(var(--w) * .01) rgba(0, 0, 0, .55), inset 0 calc(var(--w) * .015) 0 rgba(255, 255, 255, .18), 0 calc(var(--w) * .01) calc(var(--w) * .02) rgba(0, 0, 0, .5);
+}
+.is-medal .ic i, .is-medal .ic u { display: none; }
+.is-medal .ic .gl { display: block; position: absolute; inset: 14%; color: #000; opacity: .3; }
+.is-medal .ic .gl svg { width: 100%; height: 100%; }
+.is-medal .ic:not(:has(b)) .gl { opacity: 1; color: #f6ecd6; inset: 20%; }
+.is-medal .ic.gold:not(:has(b)) .gl { color: #2a1a08; }
+.is-medal .ic b { position: relative; z-index: 1; font-size: calc(var(--w) * .13); }
+.is-medal .ic .tg { display: grid; place-items: center; position: absolute; z-index: 2; right: -14%; bottom: -10%; width: 46%; height: 46%; padding: 8%; border-radius: 50%; background: #17110d; color: #e6dcc6; box-shadow: 0 0 0 1px #000, 0 0 0 calc(var(--w) * .006 + 1px) #8a7044; }
+.is-medal .ic .tg svg { width: 100%; height: 100%; }
+.is-medal .ic.per { width: auto; padding: 0 calc(var(--w) * .02); border-radius: calc(var(--w) * .03); height: calc(var(--w) * .13); align-self: center; }
+.is-medal .ic.per .gl { display: none; }
+.is-medal .ic.per i { display: block; font-size: calc(var(--w) * .08); }
+.is-medal .ic-lbl .gsvg { width: calc(var(--w) * .1); height: calc(var(--w) * .1); color: #3b2a1a; }
+
+/* 4. «Строки»: каждая способность — строка «знак · число · слово · цель». Понятнее всего новичку */
+.is-line .card-text.icons { align-items: stretch; justify-content: safe center; }
+.is-line .ic-row { flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: calc(var(--w) * .006); }
+.is-line .ic-row .fx-i { display: flex; flex-wrap: wrap; gap: 0 calc(var(--w) * .02); }
+.is-line .ic {
+  background: none; box-shadow: none; padding: 0; border-radius: 0; gap: calc(var(--w) * .02);
+  font-family: var(--sans); font-size: calc(var(--w) * .072); line-height: 1.15; color: #1f1711;
+}
+.is-line .ic i, .is-line .ic u { display: none; }
+.is-line .ic .gl, .is-line .ic .tg { display: inline-flex; }
+.is-line .ic .gl { font-size: calc(var(--w) * .095); color: var(--lc, #3b2a1a); }
+.is-line .ic .tg { font-size: calc(var(--w) * .07); color: #5a4630; }
+.is-line .ic b { font-family: var(--title); font-size: calc(var(--w) * .11); color: var(--lc, #1f1711); text-shadow: none; }
+.is-line .ic em { display: inline; font-style: normal; font-weight: 700; white-space: nowrap; }
+.is-line .ic.red { --lc: #7a1a10; } .is-line .ic.gold { --lc: #6b4a10; } .is-line .ic.green { --lc: #3d5a24; }
+.is-line .ic.blue { --lc: #2d4058; } .is-line .ic.steel { --lc: #3e4448; } .is-line .ic.violet { --lc: #4b2e5a; }
+.is-line .ic.sea { --lc: #1f4a50; } .is-line .ic.rot { --lc: #46521e; } .is-line .ic.orange { --lc: #7a3a12; } .is-line .ic.kill, .is-line .ic.pink, .is-line .ic.per { --lc: #4a2a1a; }
+.is-line .ic.per em, .is-line .ic.kill em, .is-line .ic.pink em { font-weight: 500; font-style: italic; }
+.is-line .ic-row.ally, .is-line .ic-row.turn { padding: calc(var(--w) * .012) calc(var(--w) * .03); }
+.is-line .ic-lbl { display: flex; align-items: center; gap: calc(var(--w) * .015); font-family: var(--title); font-size: calc(var(--w) * .062); color: #4a2a1a; }
+.is-line .ic-lbl .gsvg { width: calc(var(--w) * .075); height: calc(var(--w) * .075); }
+.is-line .ic-lbl em { display: inline; font-style: normal; font-weight: 700; }
+.is-line .ic-row.ally, .is-line .ic-row.turn { flex-direction: column; }
+
+/* ---------------- КАРТЫ ---------------- */
+/* Б «Икона»: рисунок на всю верхнюю часть, имя на тёмном градиенте поверх рисунка, круглая монета-цена */
+html:not([data-theme="kids"]) .cs-icon .card { padding: calc(var(--w) * .03); border-radius: calc(var(--w) * .05); }
+html:not([data-theme="kids"]) .cs-icon .card .card-art,
+html:not([data-theme="kids"]) .cs-icon .card.t-spell .card-art, html:not([data-theme="kids"]) .cs-icon .card.t-artifact .card-art,
+html:not([data-theme="kids"]) .cs-icon .card.t-basic .card-art, html:not([data-theme="kids"]) .cs-icon .card.t-curse .card-art,
+html:not([data-theme="kids"]) .cs-icon .card.t-place .card-art {
+  width: 100%; height: calc(var(--w) * .76); border-radius: calc(var(--w) * .035) calc(var(--w) * .035) 0 0; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .8);
+}
+html:not([data-theme="kids"]) .cs-icon .card:has(.ic-dense) .card-art { height: calc(var(--w) * .66); }
+html:not([data-theme="kids"]) .cs-icon .card .card-name {
+  width: 100%; margin-top: calc(var(--w) * -.2); min-height: calc(var(--w) * .2); padding: calc(var(--w) * .06) calc(var(--w) * .05) calc(var(--w) * .02);
+  background: linear-gradient(180deg, transparent, rgba(8, 5, 3, .85) 55%, #0b0806); filter: none; align-items: flex-end;
+  border-bottom: calc(var(--w) * .012) solid var(--rar); font-size: calc(var(--w) * .095);
+}
+html:not([data-theme="kids"]) .cs-icon .card .card-name span { transform: none; }
+html:not([data-theme="kids"]) .cs-icon .card .rar-gem { display: none; }
+html:not([data-theme="kids"]) .cs-icon .card .card-text { width: 100%; border-radius: 0 0 calc(var(--w) * .035) calc(var(--w) * .035); margin-top: 0; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .6), inset 0 0 calc(var(--w) * .05) rgba(60, 35, 10, .5); }
+html:not([data-theme="kids"]) .cs-icon .card .card-text::before { display: none; }
+html:not([data-theme="kids"]) .cs-icon .card .cost { clip-path: circle(50%); top: calc(var(--w) * .02); left: calc(var(--w) * .02); width: calc(var(--w) * .26); height: calc(var(--w) * .26); }
+html:not([data-theme="kids"]) .cs-icon .card .cost::before { inset: 6%; background: radial-gradient(circle at 35% 30%, #fff3c4 0, #e9c36a 30%, #a8701c 75%, #6a420c 100%); }
+html:not([data-theme="kids"]) .cs-icon .card .cost::after { display: none; }
+html:not([data-theme="kids"]) .cs-icon .card .cost.discounted::before { background: radial-gradient(circle at 35% 30%, #e8f5d0 0, #8ea86a 35%, #3e5a22 100%); }
+html:not([data-theme="kids"]) .cs-icon .card.r-legendary::before { top: calc(var(--w) * -.07); }
+
+/* В «Ясный»: плоская рамка, имя сверху крупно, прямоугольный рисунок, крупные значки; цена — круг справа */
+html:not([data-theme="kids"]) .cs-clean .card {
+  padding: calc(var(--w) * .04); border-radius: calc(var(--w) * .045);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--race) 30%, #221b16), #120d0a);
+  box-shadow: inset 0 0 0 calc(var(--w) * .01) color-mix(in srgb, var(--race) 70%, #a8874d), 0 calc(var(--w) * .03) calc(var(--w) * .06) rgba(0, 0, 0, .7);
+}
+html:not([data-theme="kids"]) .cs-clean .card .card-name {
+  order: -1; width: 100%; margin: 0 0 calc(var(--w) * .025); min-height: calc(var(--w) * .15); padding: 0 calc(var(--w) * .2) 0 calc(var(--w) * .02);
+  background: none; filter: none; justify-content: flex-start; text-align: left; font-size: calc(var(--w) * .092);
+}
+html:not([data-theme="kids"]) .cs-clean .card .card-name span { transform: none; }
+html:not([data-theme="kids"]) .cs-clean .card .card-art,
+html:not([data-theme="kids"]) .cs-clean .card.t-spell .card-art, html:not([data-theme="kids"]) .cs-clean .card.t-artifact .card-art,
+html:not([data-theme="kids"]) .cs-clean .card.t-basic .card-art, html:not([data-theme="kids"]) .cs-clean .card.t-curse .card-art,
+html:not([data-theme="kids"]) .cs-clean .card.t-place .card-art { width: 100%; height: calc(var(--w) * .5); border-radius: calc(var(--w) * .02); box-shadow: 0 0 0 1px #000; }
+html:not([data-theme="kids"]) .cs-clean .card:has(.ic-dense) .card-art { height: calc(var(--w) * .42); }
+html:not([data-theme="kids"]) .cs-clean .card .rar-gem { position: absolute; top: calc(var(--w) * .2); right: calc(var(--w) * .07); margin: 0; z-index: 3; }
+html:not([data-theme="kids"]) .cs-clean .card .card-text { width: 100%; margin-top: calc(var(--w) * .025); border-radius: calc(var(--w) * .02); padding-top: calc(var(--w) * .04); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .55); }
+html:not([data-theme="kids"]) .cs-clean .card .card-text::before { display: none; }
+html:not([data-theme="kids"]) .cs-clean .card .cost { clip-path: circle(50%); left: auto; right: calc(var(--w) * -.04); top: calc(var(--w) * -.04); width: calc(var(--w) * .25); height: calc(var(--w) * .25); }
+html:not([data-theme="kids"]) .cs-clean .card .cost::before { inset: 7%; background: radial-gradient(circle at 35% 30%, #fff3c4 0, #e0b45a 35%, #8a5a14 100%); }
+html:not([data-theme="kids"]) .cs-clean .card .cost::after { display: none; }
+html:not([data-theme="kids"]) .cs-clean .card .cost.discounted::before { background: radial-gradient(circle at 35% 30%, #e8f5d0 0, #8ea86a 35%, #3e5a22 100%); }
+html:not([data-theme="kids"]) .cs-clean .card.r-legendary::before { left: 30%; top: calc(var(--w) * -.09); }
+
+/* Г «Лубок»: светлая бумага, толстая чёрная рамка, красная обводка — как народная гравюра; контрастнее всего */
+html:not([data-theme="kids"]) .cs-lubok .card {
+  padding: calc(var(--w) * .055) calc(var(--w) * .05) calc(var(--w) * .05);
+  background: url(/img/paper.svg), linear-gradient(180deg, #e9dcbc, #cdb88c); background-size: 220px, auto;
+  border: calc(var(--w) * .02 + 1px) solid #120c08; border-radius: calc(var(--w) * .03);
+  box-shadow: inset 0 0 0 calc(var(--w) * .014) color-mix(in srgb, var(--race) 55%, #8e1c14), inset 0 0 0 calc(var(--w) * .02) #e9dcbc, inset 0 0 0 calc(var(--w) * .024) #120c08, 0 calc(var(--w) * .03) calc(var(--w) * .06) rgba(0, 0, 0, .7);
+}
+html:not([data-theme="kids"]) .cs-lubok .card .card-art,
+html:not([data-theme="kids"]) .cs-lubok .card.t-spell .card-art, html:not([data-theme="kids"]) .cs-lubok .card.t-artifact .card-art,
+html:not([data-theme="kids"]) .cs-lubok .card.t-basic .card-art, html:not([data-theme="kids"]) .cs-lubok .card.t-curse .card-art,
+html:not([data-theme="kids"]) .cs-lubok .card.t-place .card-art { width: 92%; height: calc(var(--w) * .58); border-radius: 0; box-shadow: 0 0 0 calc(var(--w) * .012 + 1px) #120c08; }
+html:not([data-theme="kids"]) .cs-lubok .card:has(.ic-dense) .card-art { height: calc(var(--w) * .5); }
+html:not([data-theme="kids"]) .cs-lubok .card .card-name {
+  width: 100%; margin-top: calc(var(--w) * .02); min-height: calc(var(--w) * .15); padding: 0 calc(var(--w) * .06);
+  background: none; filter: none; color: #1a0f08; text-shadow: none; font-size: calc(var(--w) * .095);
+}
+html:not([data-theme="kids"]) .cs-lubok .card .card-name span { transform: none; }
+html:not([data-theme="kids"]) .cs-lubok .card .rar-gem { margin-top: calc(var(--w) * -.01); margin-bottom: calc(var(--w) * .005); }
+html:not([data-theme="kids"]) .cs-lubok .card .card-text { width: 96%; background: rgba(255, 250, 235, .35); border-radius: 0; box-shadow: none; border-top: calc(var(--w) * .008 + .5px) solid #8e1c14; padding-top: calc(var(--w) * .05); }
+html:not([data-theme="kids"]) .cs-lubok .card .card-type { background: #120c08; border-color: #120c08; }
+html:not([data-theme="kids"]) .cs-lubok .card .cost { clip-path: circle(50%); width: calc(var(--w) * .27); height: calc(var(--w) * .27); }
+html:not([data-theme="kids"]) .cs-lubok .card .cost::before { inset: 7%; background: radial-gradient(circle at 35% 30%, #d8574a 0, #8e1c14 55%, #4a0a06 100%); }
+html:not([data-theme="kids"]) .cs-lubok .card .cost::after { display: none; }
+html:not([data-theme="kids"]) .cs-lubok .card .cost.discounted::before { background: radial-gradient(circle at 35% 30%, #8ea86a 0, #3e5a22 100%); }
+html:not([data-theme="kids"]) .cs-lubok .card.t-event, html:not([data-theme="kids"]) .cs-lubok .card.t-curse { background: url(/img/paper.svg), linear-gradient(180deg, #b9b2a2, #8f877a); }
+
+/* ---------------- макетные страницы ---------------- */
+.mock-page { background: #0d0a08; color: #e6dcc6; font-family: var(--sans); padding: 18px; }
+.mock-page h1 { font-family: var(--title); margin: 0 0 4px; }
+.mock-page > p { color: #b9ab8e; margin: 0 0 16px; max-width: 900px; }
+.mock-row { display: grid; grid-template-columns: 210px 1fr; gap: 16px; align-items: center; padding: 18px 0; border-top: 1px solid rgba(168, 135, 77, .3); }
+.mock-row h2 { font-family: var(--title); margin: 0; font-size: 26px; }
+.mock-row h2 small { display: block; font-family: var(--sans); font-size: 14px; color: #b9ab8e; font-weight: 400; margin-top: 6px; line-height: 1.35; }
+.mock-cards { display: flex; flex-wrap: wrap; gap: 22px 18px; align-items: flex-end; padding: 10px 6px; }
+.mock-cards .small-set .card { --w: 108px; }
+.mock-cards .sz { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; color: #8c7656; }
+.mock-btn { margin-left: auto; }
+.is-glyph .ic.per i, .is-medal .ic.per i { display: inline; font-size: calc(var(--w) * .085); }
+.is-glyph .ic.per .gl, .is-medal .ic.per .gl { display: none; }
+.is-glyph .ic.per::before, .is-medal .ic.per::before { content: '×'; font-family: var(--title); font-weight: 700; font-size: calc(var(--w) * .1); }
+@media (max-width: 1100px) { .mock-row { grid-template-columns: 1fr; } }
+/* dense cards: shorter pictures so all icon rows fit */
+html:not([data-theme="kids"]) .cs-icon .card .card-art { height: calc(var(--w) * .7) !important; }
+html:not([data-theme="kids"]) .cs-icon .card:has(.ic-dense) .card-art { height: calc(var(--w) * .56) !important; }
+html:not([data-theme="kids"]) .cs-lubok .card .card-art { height: calc(var(--w) * .52) !important; }
+html:not([data-theme="kids"]) .cs-lubok .card:has(.ic-dense) .card-art { height: calc(var(--w) * .42) !important; }
+html:not([data-theme="kids"]) .cs-lubok .card .card-name { margin-top: calc(var(--w) * .015); min-height: 0; line-height: .95; }
+html:not([data-theme="kids"]) .cs-clean .card:has(.ic-dense) .card-art { height: calc(var(--w) * .38) !important; }
+/* medal fixes: round, the picture visible behind the number */
+.is-medal .ic { border-radius: 50% !important; padding: 0 !important; }
+.is-medal .ic .gl { color: #fff !important; opacity: .28 !important; }
+.is-medal .ic.gold .gl { color: #000 !important; opacity: .25 !important; }
+.is-medal .ic:not(:has(b)) .gl { opacity: 1 !important; color: #f6ecd6 !important; }
+.is-medal .ic.per { border-radius: calc(var(--w) * .03) !important; padding: 0 calc(var(--w) * .02) !important; }
+/* lines need room: lower picture, smaller line height */
+html:not([data-theme="kids"]) .is-line .card .card-art { height: calc(var(--w) * .46) !important; }
+html:not([data-theme="kids"]) .is-line .card:has(.ic-dense) .card-art { height: calc(var(--w) * .36) !important; }
+.is-line .ic { font-size: calc(var(--w) * .066); }
+.is-line .ic b { font-size: calc(var(--w) * .1); }
+.is-line .card-text.icons { padding-top: calc(var(--w) * .05) !important; }
+.is-line .card-text.icons { gap: calc(var(--w) * .01) !important; }
+.is-line .ic-row { gap: 0 !important; }
+.is-line .ic { line-height: 1.05; }
+.is-line .ic-row.ally, .is-line .ic-row.turn { padding: calc(var(--w) * .008) calc(var(--w) * .025) !important; margin-top: 0 !important; }
+
+/* ---------- book: cast limit and order hints ---------- */
+.card .ord-tags { position: absolute; left: 3%; right: 3%; top: calc(var(--w) * .14); flex-direction: column; align-items: center; z-index: 7; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; pointer-events: none; }
+.ord-tag { font: 700 max(10px, calc(var(--w) * .064)) / 1.25 var(--sans); padding: 0 5px; border-radius: 3px; white-space: nowrap; border: 1px solid #000; box-shadow: 0 1px 3px rgba(0, 0, 0, .6); color: #f1e4c8; background: #2a211a; }
+.ord-tag.on { background: linear-gradient(180deg, #4d7a32, #2e4a1c); color: #fff; }
+.ord-tag.off { background: #2a2222; color: #a8988a; text-decoration: line-through; opacity: .9; }
+.ord-tag.wait { background: linear-gradient(180deg, #6a5524, #3e3214); }
+.spell-card.locked { filter: grayscale(.75) brightness(.55); box-shadow: 0 0 0 1px #3a3026 !important; cursor: not-allowed; }
+.spell-card.locked:hover { scale: 1 !important; }
+.card .keep-tag { position: absolute; left: 50%; top: 40%; translate: -50% -50%; z-index: 8; white-space: nowrap; font: 700 max(10px, calc(var(--w) * .07)) / 1.3 var(--sans); padding: 2px 8px; border-radius: 3px; background: rgba(10, 8, 6, .85); color: #e6dcc6; border: 1px solid #8a7044; }
+.card .held-tag { position: absolute; right: calc(var(--w) * .04); top: calc(var(--w) * .04); z-index: 7; font-family: var(--emoji); font-size: max(12px, calc(var(--w) * .1)); background: rgba(10, 8, 6, .8); border-radius: 50%; padding: 2px 4px; }
+.page-title .lim-count { font-family: var(--title); font-weight: 700; color: #2e5a22; }
+.page-title .lim-count.full { color: #8e1c14; }
+/* order rows on the card (Зачин / Цепь / Развязка / Выдержка) */
+.ic-row.ord { border-radius: calc(var(--w) * .04); padding: calc(var(--w) * .012) calc(var(--w) * .03); border: 1px solid rgba(60, 40, 20, .45); background: rgba(255, 240, 200, .25); }
+.ic-row.ord-first { border-color: rgba(180, 130, 40, .7); background: rgba(240, 200, 110, .22); }
+.ic-row.ord-last { border-color: rgba(70, 60, 110, .6); background: rgba(90, 80, 130, .14); }
+.ic-row.ord-chain { border-color: rgba(90, 110, 40, .7); background: rgba(130, 150, 60, .16); }
+.ic-row.ord-held { border-color: rgba(120, 80, 40, .6); background: rgba(160, 110, 60, .14); }
+.card-text .ally.ord { border-style: solid; }
+
+
+/* =====================================================================
+   Shop v5: a merchant's counter instead of the cart. Bigger cards, the price as a button under each card,
+   the races of this game on top.
+   ===================================================================== */
+.shop-screen.shop-v5 { display: flex !important; flex-direction: column; grid-template-columns: none !important; --sw: min(calc((100vw - 150px) / 7.6), calc((100dvh - 270px) / 1.42 - 32px), 220px); }
+.shop-v5 .stall-zone { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 6px 10px; }
+.shop-v5 .stall {
+  position: relative; display: flex; flex-direction: column; gap: 10px; padding: 12px 16px 12px; max-width: 100%;
+  background: url(/img/noise.svg), linear-gradient(180deg, rgba(36, 26, 20, .94), rgba(16, 11, 8, .96)); background-size: 120px, auto;
+  border: 1px solid #000; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(168, 135, 77, .5), 0 18px 40px rgba(0, 0, 0, .7);
+}
+/* a scalloped valance over the counter */
+.shop-v5 .stall::before { content: ''; position: absolute; left: -6px; right: -6px; top: -14px; height: 16px; border-radius: 3px 3px 0 0;
+  background: radial-gradient(circle at 50% 0, #3a1410 0 70%, transparent 72%) 0 100% / 28px 14px repeat-x, linear-gradient(180deg, #4a1a14, #2a0e0a);
+  box-shadow: 0 2px 0 #000; }
+.shop-v5 .stall.frozen {
+  background: url(/img/noise.svg), linear-gradient(160deg, #304957, #172b3b 54%, #101e2b);
+  background-size: 120px, auto;
+  box-shadow: 0 0 24px rgba(137, 213, 248, .45), 0 18px 40px rgba(0, 0, 0, .7);
+}
+.shop-v5 .stall.frozen::before {
+  background: radial-gradient(circle at 50% 0, #b9e8ff 0 66%, transparent 72%) 0 100% / 28px 14px repeat-x;
+  box-shadow: none;
+}
+.shop-v5 .stall.frozen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(155deg, rgba(203, 239, 255, .26), transparent 28%, transparent 72%, rgba(166, 226, 251, .22));
+}
+.screen-exit.exit-shop { animation: stallExit var(--exit-duration) ease-in both; }
+.exit-shop .shop-v5 :is(.scr-bottom, .hint-line) { animation: none; }
+@keyframes stallExit { to { opacity: 0; transform: translateY(28px); } }
+.stall-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; color: #e6dcc6; font-size: 14px; }
+.race-mix { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.rm-lbl { color: #b9ab8e; font-family: var(--title); }
+.rm-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 6px; border-radius: 3px; background: color-mix(in srgb, var(--race) 45%, #120d0a); border: 1px solid color-mix(in srgb, var(--race) 70%, #000); color: #f1e4c8; }
+.rm-chip i { font-style: normal; font-family: var(--emoji); }
+.rm-chip b { font-family: var(--title); font-weight: 700; }
+.rm-chip small { opacity: .8; }
+.shop-v5 .deck-left { color: #cdbd9c; white-space: nowrap; opacity: .85; }
+.stall-row { display: flex; align-items: flex-end; gap: 14px; }
+.stall-goods, .stall-special { display: flex; align-items: flex-end; gap: clamp(6px, 1vw, 14px); }
+.stall-special { padding-left: 14px; border-left: 1px dashed rgba(168, 135, 77, .45); }
+.good { display: flex; flex-direction: column; align-items: center; gap: 6px; position: relative; }
+.good-label { font-family: var(--title); font-size: 13px; color: #d8c08a; white-space: nowrap; }
+.shop-v5 .good .card { --w: var(--sw); }
+.shop-v5 .good .card-slot.empty { width: var(--sw); height: calc(var(--sw) * 1.42); }
+.price-plate { width: 100%; min-height: 28px; padding: 3px 6px; border-radius: 3px; border: 1px solid #000; font: 700 14px/1.1 var(--sans); cursor: pointer; white-space: nowrap; }
+.price-plate.ok { background: linear-gradient(180deg, #a8392c, #6b160f); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 200, 170, .3), 0 2px 0 #000; }
+.price-plate.ok:hover { filter: brightness(1.15); }
+.price-plate.no { background: #1c1612; color: #8c7656; box-shadow: inset 0 0 0 1px rgba(140, 118, 86, .35); cursor: help; }
+.good.empty .price-plate { visibility: hidden; }
+.stall-actions { display: flex; justify-content: center; gap: 14px; }
+.shop-v5 .shop-card.affordable { box-shadow: 0 0 0 2px #d8c08a, 0 0 14px rgba(216, 192, 138, .45), 0 6px 12px rgba(0, 0, 0, .6); }
+.shop-v5 .shop-card.affordable:not(.flip-in) { animation: none; }
+/* phones (portrait): goods wrap three to a row, the special ones join the flow */
+@media (max-width: 760px) and (orientation: portrait), (max-width: 560px) {
+  .shop-screen.shop-v5 { --sw: min(calc((100vw - 40px) / 3.25), calc((100dvh - 300px) / 3 / 1.42 - 18px), 170px); }
+  .shop-v5 .stall { padding: 10px 8px; gap: 8px; width: 100%; }
+  .stall-row, .stall-goods, .stall-special { display: contents; }
+  .shop-v5 .stall-row + .stall-actions { margin-top: 2px; }
+  .shop-v5 .stall { display: grid; grid-template-columns: repeat(3, auto); justify-content: center; column-gap: 8px; row-gap: 8px; }
+  .shop-v5 .stall-head, .shop-v5 .stall-actions { grid-column: 1 / -1; }
+  .stall-head { font-size: 12px; }
+  .rm-lbl { display: none; }
+  .rm-chip b { display: none; }
+  .price-plate { min-height: 22px; font-size: 12px; padding: 2px 4px; }
+  .good-label { display: none; }
+  .good { gap: 4px; }
+}
+/* landscape phones and low windows: one row, small plates */
+@media (max-height: 540px) and (orientation: landscape) {
+  .shop-screen.shop-v5 { --sw: min(calc((100vw - 220px) / 7.6), calc((100dvh - 160px) / 1.42 - 22px)); }
+  .price-plate { min-height: 20px; font-size: 11px; }
+  .good-label, .rm-lbl { display: none; }
+}
+
+/* Д «Свиток»: рисунок слева во всю высоту, все значки справа одним столбцом, имя сверху во всю ширину */
+html:not([data-theme="kids"]) .cs-side .card {
+  display: grid !important; grid-template-columns: 56% 1fr; grid-template-rows: auto 1fr; grid-template-areas: "name name" "art text";
+  gap: calc(var(--w) * .02); padding: calc(var(--w) * .035) calc(var(--w) * .035) calc(var(--w) * .1); border-radius: calc(var(--w) * .05);
+  align-items: stretch;
+}
+html:not([data-theme="kids"]) .cs-side .card .card-name {
+  grid-area: name; width: 100%; margin: 0; min-height: calc(var(--w) * .17); padding: 0 calc(var(--w) * .04) 0 calc(var(--w) * .25);
+  background: linear-gradient(180deg, rgba(20, 12, 6, .82), rgba(8, 5, 3, .92)); filter: none; border-radius: calc(var(--w) * .03);
+  border-bottom: calc(var(--w) * .01) solid var(--rar); justify-content: flex-start; text-align: left; font-size: calc(var(--w) * .088); line-height: .95;
+}
+html:not([data-theme="kids"]) .cs-side .card .card-name span { transform: none; }
+html:not([data-theme="kids"]) .cs-side .card .card-art,
+html:not([data-theme="kids"]) .cs-side .card.t-spell .card-art, html:not([data-theme="kids"]) .cs-side .card.t-artifact .card-art,
+html:not([data-theme="kids"]) .cs-side .card.t-basic .card-art, html:not([data-theme="kids"]) .cs-side .card.t-curse .card-art,
+html:not([data-theme="kids"]) .cs-side .card.t-place .card-art, html:not([data-theme="kids"]) .cs-side .card:has(.ic-dense) .card-art {
+  grid-area: art; width: 100% !important; height: 100% !important; min-height: 0; margin: 0; border-radius: calc(var(--w) * .03);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .8), 0 0 0 1px rgba(0, 0, 0, .6); overflow: hidden;
+}
+html:not([data-theme="kids"]) .cs-side .card .card-art svg { width: 100%; height: 100%; object-fit: cover; }
+html:not([data-theme="kids"]) .cs-side .card .rar-gem { display: none; }
+html:not([data-theme="kids"]) .cs-side .card .card-text,
+html:not([data-theme="kids"]) .cs-side .card .card-text.icons,
+html:not([data-theme="kids"]) .cs-side .card .card-text.icons.ic-dense {
+  grid-area: text; width: 100%; height: 100%; min-height: 0; margin: 0; padding: calc(var(--w) * .025) calc(var(--w) * .01) !important;
+  display: flex; flex-direction: column; flex-wrap: nowrap; align-items: center; justify-content: safe center; gap: calc(var(--w) * .018) !important;
+  border-radius: calc(var(--w) * .03); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .6); overflow: hidden;
+}
+html:not([data-theme="kids"]) .cs-side .card .card-text::before { display: none; }
+/* every row becomes a vertical stack: label on top, chips below it, one per line */
+html:not([data-theme="kids"]) .cs-side .card .ic-row {
+  flex-direction: column; flex-wrap: nowrap; align-items: center; gap: calc(var(--w) * .012) !important; width: 100%; margin: 0 !important;
+  padding: calc(var(--w) * .01) 0 !important;
+}
+html:not([data-theme="kids"]) .cs-side .card .ic-row .fx-i { display: flex; flex-direction: column; align-items: center; gap: calc(var(--w) * .01); }
+html:not([data-theme="kids"]) .cs-side .card .ic b { font-size: calc(var(--w) * .11) !important; }
+html:not([data-theme="kids"]) .cs-side .card .ic-dense .ic b { font-size: calc(var(--w) * .095) !important; }
+html:not([data-theme="kids"]) .cs-side .card .ic-lbl em { display: none; }
+html:not([data-theme="kids"]) .cs-side .card .card-text .fx, html:not([data-theme="kids"]) .cs-side .card .card-text .ally,
+html:not([data-theme="kids"]) .cs-side .card .card-text .turn, html:not([data-theme="kids"]) .cs-side .card .card-text .flavor { font-size: calc(var(--w) * .056); text-align: center; }
+html:not([data-theme="kids"]) .cs-side .card .card-type { max-width: 60%; }
+html:not([data-theme="kids"]) .cs-side .card .cost { clip-path: circle(50%); top: calc(var(--w) * -.03); left: calc(var(--w) * -.03); width: calc(var(--w) * .25); height: calc(var(--w) * .25); }
+html:not([data-theme="kids"]) .cs-side .card .cost::before { inset: 6%; background: radial-gradient(circle at 35% 30%, #fff3c4 0, #e9c36a 30%, #a8701c 75%, #6a420c 100%); }
+html:not([data-theme="kids"]) .cs-side .card .cost::after { display: none; }
+html:not([data-theme="kids"]) .cs-side .card .cost.discounted::before { background: radial-gradient(circle at 35% 30%, #e8f5d0 0, #8ea86a 35%, #3e5a22 100%); }
+html:not([data-theme="kids"]) .cs-side .card.r-legendary::before { left: 72%; top: calc(var(--w) * -.08); }
+/* «Свиток»: все значки одного размера — одинаковая ширина и высота, содержимое по центру */
+html:not([data-theme="kids"]) .cs-side .card .ic {
+  box-sizing: border-box; width: calc(var(--w) * .33) !important; height: calc(var(--w) * .105) !important; min-width: 0; max-width: none;
+  justify-content: center; padding: 0 calc(var(--w) * .01) !important; border-radius: calc(var(--w) * .03) !important; flex: none;
+}
+html:not([data-theme="kids"]) .cs-side .card .ic b, html:not([data-theme="kids"]) .cs-side .card .ic-dense .ic b { font-size: calc(var(--w) * .085) !important; }
+html:not([data-theme="kids"]) .cs-side .card .ic .gl, html:not([data-theme="kids"]) .cs-side .card .ic svg { width: calc(var(--w) * .07) !important; height: calc(var(--w) * .07) !important; flex: none; }
+html:not([data-theme="kids"]) .cs-side .card .ic i { font-size: calc(var(--w) * .065) !important; }
+html:not([data-theme="kids"]) .cs-side .card .ic-row.ally, html:not([data-theme="kids"]) .cs-side .card .ic-row.turn, html:not([data-theme="kids"]) .cs-side .card .ic-row.ord {
+  width: calc(var(--w) * .37); padding: calc(var(--w) * .008) 0 !important;
+}
+html:not([data-theme="kids"]) .cs-side .card .ic { height: calc(var(--w) * .125) !important; gap: calc(var(--w) * .012) !important; }
+html:not([data-theme="kids"]) .cs-side .card .ic b, html:not([data-theme="kids"]) .cs-side .card .ic-dense .ic b { font-size: calc(var(--w) * .1) !important; }
+html:not([data-theme="kids"]) .cs-side .card .ic .gl, html:not([data-theme="kids"]) .cs-side .card .ic svg { width: calc(var(--w) * .085) !important; height: calc(var(--w) * .085) !important; }
+html:not([data-theme="kids"]) .cs-side .card .ic i { font-size: calc(var(--w) * .08) !important; }
+html:not([data-theme="kids"]) .cs-side .card .card-text.icons.ic-dense .ic { height: calc(var(--w) * .11) !important; }
+
+/* ровные цифры в углах: «прямые» (lining) цифры одной высоты, а не старинные со свисающими хвостами */
+.card .cost, .card .atk, .card .vp { font-variant-numeric: lining-nums tabular-nums; font-feature-settings: "lnum" 1, "tnum" 1; }
+/* значок расы в правом верхнем углу — показывается только в виде «Свиток» */
+.race-badge { display: none; }
+html:not([data-theme="kids"]) .cs-side .card .race-badge {
+  display: grid; place-items: center; position: absolute; z-index: 5;
+  top: calc(var(--w) * -.03); right: calc(var(--w) * -.03); width: calc(var(--w) * .25); height: calc(var(--w) * .25); border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--race) 55%, #fff) 0, var(--race) 45%, color-mix(in srgb, var(--race) 45%, #000) 100%);
+  box-shadow: 0 0 0 calc(var(--w) * .012 + .5px) #120c08, inset 0 0 0 calc(var(--w) * .012) rgba(255, 236, 190, .55), 0 calc(var(--w) * .015) calc(var(--w) * .03) rgba(0, 0, 0, .6);
+}
+html:not([data-theme="kids"]) .cs-side .card .race-badge span {
+  font-family: 'Noto Emoji', sans-serif; font-weight: 700; font-size: calc(var(--w) * .135); line-height: 1; color: #fff;
+  text-shadow: 0 0 2px #000, 0 calc(var(--w) * .008) 0 rgba(0, 0, 0, .7);
+}
+html:not([data-theme="kids"]) .cs-side .card .card-name { padding-left: calc(var(--w) * .22) !important; padding-right: calc(var(--w) * .2) !important; }
+html:not([data-theme="kids"]) .cs-side .card.r-legendary::before { left: 50%; top: calc(var(--w) * -.1); }
+html:not([data-theme="kids"]) .cs-side .card .card-type .ct-ico { display: none; }
+/* три угловых числа одного размера, одного шрифта и по центру своих фигур */
+html:not([data-theme="kids"]) .cs-side .card .cost,
+html:not([data-theme="kids"]) .cs-side .card .atk,
+html:not([data-theme="kids"]) .cs-side .card .vp {
+  width: calc(var(--w) * .25); height: calc(var(--w) * .25); font-family: var(--title); font-weight: 700; font-size: calc(var(--w) * .14); line-height: 1;
+  display: grid; place-items: center; color: #fff;
+  text-shadow: 0 0 2px #000, 0 calc(var(--w) * .009) 0 #000, calc(var(--w) * .009) 0 0 #000, calc(var(--w) * -.009) 0 0 #000, 0 calc(var(--w) * -.009) 0 #000;
+}
+html:not([data-theme="kids"]) .cs-side .card .atk { left: calc(var(--w) * -.03); bottom: calc(var(--w) * -.03); }
+html:not([data-theme="kids"]) .cs-side .card .vp { right: calc(var(--w) * -.03); bottom: calc(var(--w) * -.03); }
+html:not([data-theme="kids"]) .cs-side .card .cost span, html:not([data-theme="kids"]) .cs-side .card .atk span, html:not([data-theme="kids"]) .cs-side .card .vp span { display: block; margin: 0; }
+html:not([data-theme="kids"]) .cs-side .card .atk span { transform: translateY(-6%); }
+html:not([data-theme="kids"]) .cs-side .card .vp span { transform: translateY(9%); }
+html:not([data-theme="kids"]) .cs-side .card .atk.per { font-size: calc(var(--w) * .115); }
+/* без короны у легендарных — их и так выделяет золотое свечение рамки */
+html .card.r-legendary::before { display: none !important; }
+/* длинные имена не залезают под значок расы */
+html:not([data-theme="kids"]) .cs-side .card .card-name.n-l { font-size: calc(var(--w) * .07); }
+html:not([data-theme="kids"]) .cs-side .card .card-name.n-xl { font-size: calc(var(--w) * .062); }
+html:not([data-theme="kids"]) .cs-side .card .card-name span { overflow-wrap: normal; word-break: keep-all; }
+/* «Свиток»: подпись расы снизу — просто текст, без рамки и плашки */
+html:not([data-theme="kids"]) .cs-side .card .card-type { border: 0 !important; background: none !important; box-shadow: none !important; text-shadow: 0 0 2px #000, 0 1px 2px #000; }
+/* цены на карте больше нет — имя в «Свитке» начинается от края */
+html:not([data-theme="kids"]) .cs-side .card .card-name { padding-left: calc(var(--w) * .05) !important; }
+
+/* ---------------- «Свиток»: рисунок на всю карту, значки поверх без подложки ---------------- */
+html:not([data-theme="kids"]) .cs-side .card .card-art,
+html:not([data-theme="kids"]) .cs-side .card.t-spell .card-art, html:not([data-theme="kids"]) .cs-side .card.t-artifact .card-art,
+html:not([data-theme="kids"]) .cs-side .card.t-basic .card-art, html:not([data-theme="kids"]) .cs-side .card.t-curse .card-art,
+html:not([data-theme="kids"]) .cs-side .card.t-place .card-art, html:not([data-theme="kids"]) .cs-side .card:has(.ic-dense) .card-art {
+  grid-area: auto !important; position: absolute !important; inset: 0 !important; width: auto !important; height: auto !important; z-index: 0;
+  margin: 0; border-radius: inherit; box-shadow: none; overflow: hidden;
+}
+html:not([data-theme="kids"]) .cs-side .card .card-art > svg { position: absolute; top: 0; left: -16%; width: 132% !important; height: 100% !important; }
+/* лёгкое затемнение снизу и справа, чтобы подпись и значки читались на любом рисунке */
+html:not([data-theme="kids"]) .cs-side .card::after {
+  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(270deg, rgba(10, 6, 3, .38), transparent 42%), linear-gradient(0deg, rgba(10, 6, 3, .55), transparent 18%);
+  box-shadow: inset 0 0 0 calc(var(--w) * .012 + 1px) #120c08, inset 0 0 0 calc(var(--w) * .022 + 1px) color-mix(in srgb, var(--race) 55%, #a8874d);
+}
+html:not([data-theme="kids"]) .cs-side .card .card-name { position: relative; z-index: 2; }
+html:not([data-theme="kids"]) .cs-side .card .card-text,
+html:not([data-theme="kids"]) .cs-side .card .card-text.icons,
+html:not([data-theme="kids"]) .cs-side .card .card-text.icons.ic-dense {
+  grid-column: 2; grid-row: 2; position: relative; z-index: 2; background: none !important; box-shadow: none !important; border: 0 !important;
+}
+html:not([data-theme="kids"]) .cs-side .card .card-text.icons::after { display: none; }
+html:not([data-theme="kids"]) .cs-side .card .ic { box-shadow: 0 calc(var(--w) * .008) calc(var(--w) * .02) rgba(0, 0, 0, .75), 0 0 0 1px rgba(0, 0, 0, .55); }
+html:not([data-theme="kids"]) .cs-side .card .ic-row.ally, html:not([data-theme="kids"]) .cs-side .card .ic-row.turn, html:not([data-theme="kids"]) .cs-side .card .ic-row.ord {
+  background: rgba(20, 12, 6, .55) !important; border-color: rgba(233, 195, 106, .55) !important;
+}
+html:not([data-theme="kids"]) .cs-side .card .ic-lbl { color: #f3e2b8; }
+html:not([data-theme="kids"]) .cs-side .card .ic-lbl .gsvg { color: inherit; }
+html:not([data-theme="kids"]) .cs-side .card .card-text .flavor { color: #f3e2b8; text-shadow: 0 1px 2px #000; }
+html:not([data-theme="kids"]) .cs-side .card .card-type { z-index: 3; color: #f3e2b8; }
+
+/* ---------------- значки на картах: вкл / выкл ---------------- */
+.card .card-text.icons { transition: opacity .18s ease; }
+body.icons-off .card .card-text.icons { opacity: 0; pointer-events: none; }
+@media (hover: hover) and (pointer: fine) {
+  body.icons-off .card:hover .card-text.icons { opacity: 1; }
+}
+.icons-btn { display: inline-flex; align-items: center; gap: 6px; opacity: .65; }
+.icons-btn.on { opacity: 1; }
+.icons-btn .ib-ico { font-size: 1.1em; line-height: 1; }
+.icons-btn:not(.on) .ib-ico { text-decoration: line-through; }
+@media (max-width: 700px) { .icons-btn .ib-cap { display: none; } }
+.g-top .icons-btn { order: 10; }
+.g-top .menu-btn { order: 11; }
+.g-top .icons-btn { margin-left: auto; }
+.g-top .icons-btn ~ .menu-btn { margin-left: 6px; }
+.g-top .menu-btn.icons-btn { order: 10; margin-left: auto; }
+.g-top .menu-btn.icons-btn ~ .menu-btn { margin-left: 6px; }
+
+/* ---------------- подробности карты на телефоне: всё влезает, длинное — прокручивается внутри окна ---------------- */
+.modal.zoom-modal { max-height: calc(100dvh - 20px); overflow-y: auto !important; overscroll-behavior: contain; align-items: flex-start; -webkit-overflow-scrolling: touch; }
+@media (max-width: 640px) {
+  .zoom .card.big { --w: min(170px, 46vw); }
+  .zoom-row { gap: 10px; }
+  .zoom-sheet { width: min(340px, calc(100vw - 28px)); }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .zoom-row { flex-direction: row; align-items: flex-start; }
+  .zoom .card.big { --w: min(150px, 30vw); }
+}
+
+/* ---------------- касание: перетаскивание карт ---------------- */
+@media (pointer: coarse) {
+  .card[data-touch] { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+}
+.card.touch-src { opacity: .35; }
+.touch-ghost {
+  position: fixed !important; z-index: 9999; margin: 0 !important; pointer-events: none; transform-origin: 50% 50%;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .75), 0 0 0 2px rgba(233, 195, 106, .6); transition: box-shadow .15s;
+}
+.touch-ghost.will-drop { box-shadow: 0 18px 40px rgba(0, 0, 0, .75), 0 0 0 3px #7ee08a, 0 0 26px rgba(126, 224, 138, .7); }
+.touch-ghost.back { transition: transform .2s ease-out, opacity .2s; opacity: .4; }
+.drop-zone { outline: 2px dashed rgba(233, 195, 106, .85); outline-offset: -4px; transition: outline-color .15s, background-color .15s; }
+.drop-label {
+  position: fixed; z-index: 10000; transform: translateX(-50%); pointer-events: none;
+  padding: 8px 14px; border-radius: 8px; background: rgba(12, 8, 5, .9); color: #f3e2b8; font-family: var(--title); font-weight: 700; font-size: 16px;
+  white-space: nowrap; box-shadow: 0 4px 14px rgba(0, 0, 0, .6); border: 1px solid rgba(233, 195, 106, .6);
+}
+.drop-label.over { background: #2f6b34; color: #fff; border-color: #7ee08a; }
+.drop-zone.drop-over { outline: 3px solid #7ee08a; background-color: rgba(126, 224, 138, .14); }
+
+/* ---------------- картинка подсказывает действие: цветная аура и крупный знак главного эффекта ---------------- */
+.art-sign { display: none; }
+html:not([data-theme="kids"]) .cs-side .card .art-sign {
+  display: block; position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: inherit;
+  /* цвет эффекта поднимается снизу слева — там, где действует герой рисунка */
+  background: radial-gradient(ellipse 85% 55% at 28% 100%, color-mix(in srgb, var(--fxc) 50%, transparent), transparent 70%);
+  mix-blend-mode: screen; opacity: .85;
+}
+html:not([data-theme="kids"]) .cs-side .card .art-sign span { display: none; }
+/* когда значки скрыты — на месте столбца значков крупный знак главного действия (и маленький — второго) */
+body.icons-off .cs-side .card .art-sign { mix-blend-mode: normal; background: radial-gradient(ellipse 85% 55% at 28% 100%, color-mix(in srgb, var(--fxc) 42%, transparent), transparent 70%); }
+body.icons-off .cs-side .card .art-sign span { display: grid; place-items: center; position: absolute; border-radius: 50%; transition: opacity .18s; }
+body.icons-off .cs-side .card .art-sign .as-main {
+  left: 77%; top: 44%; transform: translate(-50%, -50%); width: calc(var(--w) * .38); height: calc(var(--w) * .38);
+  color: var(--fxc); background: radial-gradient(circle, rgba(10, 6, 3, .72) 0, rgba(10, 6, 3, .55) 55%, transparent 72%);
+  filter: drop-shadow(0 0 calc(var(--w) * .03) color-mix(in srgb, var(--fxc) 80%, transparent));
+}
+body.icons-off .cs-side .card .art-sign .as-main .gsvg { width: 62%; height: 62%; filter: drop-shadow(0 1px 0 #000) drop-shadow(0 0 2px #000); }
+body.icons-off .cs-side .card .art-sign .as-second {
+  left: 77%; top: 66%; transform: translate(-50%, -50%); width: calc(var(--w) * .21); height: calc(var(--w) * .21); color: var(--fxc2);
+  background: rgba(10, 6, 3, .8); box-shadow: 0 0 0 1px color-mix(in srgb, var(--fxc2) 70%, #000);
+}
+body.icons-off .cs-side .card .art-sign .as-second .gsvg { width: 62%; height: 62%; }
+@media (hover: hover) and (pointer: fine) {
+  body.icons-off .cs-side .card:hover .art-sign span { opacity: 0; }
+}
+
+/* ---------------- сгенерированные картинки (tools/art/import.py) ---------------- */
+.card-art > .art-placeholder { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 35%, var(--race), #171317); font-size: calc(var(--w) * .27); color: #fff3da; }
+.card-art img.art-img { position: relative; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 40% 35%; }
+html:not([data-theme="kids"]) .cs-side .card .card-art > img.art-img { position: absolute; inset: 0; width: 100% !important; height: 100% !important; object-position: 50% 50%; }
+/* пиктограммы-маски: рисуются цветом текста, как прежние SVG-знаки */
+.gmask { display: inline-block; width: 1em; height: 1em; vertical-align: -.12em; background: currentColor;
+  -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
+.gsvg.gmask { display: block; flex-shrink: 0; }
+.gsvg.race-mark { display: inline-block; }
+.ui-icon[role="img"] { display: inline-flex; width: 1em; height: 1em; flex: none; padding: 0; margin: 0; vertical-align: -.12em; font-size: inherit; line-height: 1; color: inherit; }
+.ui-icon > :is(.gsvg, svg) { width: 100%; height: 100%; padding: 0; margin: 0; color: inherit; }
+.ui-icon--star { background: currentColor; clip-path: polygon(50% 0%, 63% 32%, 98% 35%, 71% 57%, 80% 92%, 50% 73%, 20% 92%, 29% 57%, 2% 35%, 37% 32%); }
+:root { --diadem-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 30'%3E%3Cpath d='M5 27 L8 10 L17 19 L22 4 L30 15 L38 4 L43 19 L52 10 L55 27 Z' fill='%23231a13' stroke='%23c09a4e' stroke-width='1.8' stroke-linejoin='round'/%3E%3Ccircle cx='30' cy='21' r='3.6' fill='%238e1c14' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E"); }
+.ui-icon--crown { background: var(--diadem-icon) center / contain no-repeat; }
+.is-medal .ic .gl .gmask, .art-sign .gmask { width: 100%; height: 100%; }
+html:not([data-theme="kids"]) .cs-side .card .race-badge .rb-img { width: 58%; height: 58%; color: #fff; filter: drop-shadow(0 1px 1px #000); }
+
+/* ---------------- окно подробностей: те же значки, что на карте ---------------- */
+.zoom-sheet { --w: 190px; }
+.zwhat { gap: 6px; }
+.zw { display: flex; align-items: center; gap: 8px; }
+.zw-ic { flex: none; display: inline-flex; }
+.zw-ic .ic { flex: none; }
+.zw-t { flex: 1; min-width: 0; }
+.zw-group { display: flex; flex-direction: column; gap: 4px; padding: 5px 7px; border: 1px dashed rgba(60, 40, 20, .45); border-radius: 6px; background: rgba(255, 240, 200, .25); }
+.zw-head { display: flex; align-items: center; gap: 5px; font-family: var(--title); color: #6b160f; font-size: 14px; }
+.zg { display: inline-flex; vertical-align: -.15em; }
+.zg .gsvg { width: 1.05em; height: 1.05em; }
+.zs i { display: grid; place-items: center; height: 20px; font-style: normal; color: #4d3f2e; }
+.zs i .gsvg { width: 20px; height: 20px; }
+.zs.zs-atk i { color: #8e1c14; }
+.zs.zs-cost i { color: #8a5a14; }
+.kw-box .zg .gsvg { width: 1em; height: 1em; }
+/* значок в описании — точно такой же плашки, как на карте «Свитка» (текст описания на него не влияет) */
+.zoom-sheet .zw-ic .ic {
+  box-sizing: border-box; width: calc(var(--w) * .33); height: calc(var(--w) * .125); justify-content: center; gap: calc(var(--w) * .012);
+  padding: 0 calc(var(--w) * .01); border-radius: calc(var(--w) * .03); box-shadow: 0 1px 2px rgba(0, 0, 0, .45), 0 0 0 1px rgba(0, 0, 0, .55);
+}
+.zoom-sheet .zw-ic .ic b { font-size: calc(var(--w) * .1) !important; font-family: var(--title); }
+.zoom-sheet .zw-ic .ic .gl, .zoom-sheet .zw-ic .ic .gsvg { width: calc(var(--w) * .085); height: calc(var(--w) * .085); }
+.zoom-sheet .zw-ic .ic i { font-size: calc(var(--w) * .08); }
+/* в окне подробностей значки на карте видны всегда, даже когда «Значки: выкл» */
+body.icons-off .zoom .card .card-text.icons { opacity: 1 !important; }
+body.icons-off .zoom .card .art-sign .as-main, body.icons-off .zoom .card .art-sign .as-second { display: none; }
+/* длинный ряд значков (урон → нокаут → добор): значки переносятся, текст не сжимается в столбик, а уходит под них */
+.zw { flex-wrap: wrap; row-gap: 3px; }
+.zw-ic { flex-wrap: wrap; gap: 3px; max-width: 100%; }
+.zw-t { flex: 1 1 120px; }
+/* цифры на плашках в описании — светлые с обводкой, как на карте (стиль жирного текста описания их не перекрашивает) */
+.zoom-sheet .zw-ic .ic b { color: #f3e7cf !important; text-shadow: 0 0 2px #000, 0 1px 0 #000, 1px 0 0 #000, -1px 0 0 #000, 0 -1px 0 #000 !important; }
+
+/* ---------------- значки Зачина / Развязки / Цепи / Выдержки: крупный яркий кружок ----------------
+   Раньше знак был тёмно-коричневым и в «Свитке» (тёмная подложка) почти пропадал. Теперь — светлый знак
+   в кружке своего цвета: Зачин — рассветный оранжевый, Развязка — лунный лиловый, Цепь — зелёный, Выдержка — янтарный. */
+.ic-row.ord-first { --ord: #e8901c; }
+.ic-row.ord-last { --ord: #7d5ee0; }
+.ic-row.ord-chain { --ord: #5c9a2c; }
+.ic-row.ord-held { --ord: #b5762c; }
+body .card .ic-row.ord .ord-symbol {
+  display: inline-grid; place-items: center; background: var(--ord); border-radius: 50%; padding: 1px;
+  width: max(14px, calc(var(--w) * .13)) !important; height: max(14px, calc(var(--w) * .13)) !important;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .7), 0 0 calc(var(--w) * .03) var(--ord);
+}
+body .card .ic-row.ord .ord-symbol .gsvg { width: 100%; height: 100%; color: #fff !important; }
+html:not([data-theme="kids"]) .cs-side .card .ic-row.ord { border-color: var(--ord) !important; border-width: 1.5px !important; }
+
+/* ---------------- главное меню: список поверх сцены (DECISIONS.md, 269) ----------------
+   Каркас: сцена на весь экран, логотип, крупные строки меню внизу (под пальцем), задания и подарок — плитками.
+   На широком экране — как в Hades: список слева, сцена справа. Без анимаций, кроме отклика на нажатие. */
+.screen.mm { position: relative; min-height: 100vh; min-height: 100dvh; display: grid; gap: 0;
+  grid-template: "top" auto "scene" 1fr "side" auto / 1fr;
+  background: #0b0806 url(/img/gen/bg_lobby.webp) 50% 30% / cover no-repeat; }
+.screen.mm::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(8, 5, 3, .7), transparent 22%, transparent 42%, rgba(8, 5, 3, .92) 72%); }
+.mm-top { grid-area: top; display: flex; align-items: center; gap: 8px; padding: max(10px, env(safe-area-inset-top)) 14px 0; }
+.mm-me { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0; background: none; border: 0; color: inherit; cursor: pointer; text-align: left; }
+.mm-me-t { display: flex; flex-direction: column; min-width: 0; }
+.mm-me-t b { font-size: 16px; color: var(--gold-l, #f3e2b8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40vw; }
+.mm-me-t small { font-size: 12px; color: var(--bone-d, #b9ab8e); text-shadow: 0 1px 3px #000; }
+.screen.mm .gems, .sec-head .gems { display: flex; align-items: center; gap: 4px; padding: 5px 12px 5px 9px; border-radius: 99px; background: rgba(0, 0, 0, .5); white-space: nowrap; font-weight: 700; color: var(--bone, #e6dcc6); }
+.mm-gear { width: 40px; height: 40px; border-radius: 50%; padding: 0; font-size: 18px; }
+.mm-scene { grid-area: scene; display: flex; justify-content: center; align-items: flex-start; padding: 4vh 16px 0; min-height: 120px; }
+.mm-scene .logo { text-align: center; display: flex; flex-direction: column; align-items: center; font-size: clamp(30px, 9vw, 52px); }
+.mm-side { grid-area: side; color: var(--bone, #e6dcc6); display: flex; flex-direction: column; gap: 14px; padding: 0 20px max(16px, env(safe-area-inset-bottom)); }
+.mm-list { display: flex; flex-direction: column; align-items: flex-start; }
+.mm-item { position: relative; display: block; width: 100%; padding: 7px 0 7px 22px; border: 0; background: none; color: var(--bone, #e6dcc6);
+  text-align: left; cursor: pointer; min-height: 44px; transition: transform .12s; }
+.mm-item b { display: block; font: 600 clamp(22px, 6.2vw, 28px) / 1.1 'Cormorant SC', var(--title, serif); text-shadow: 0 2px 6px #000; }
+.mm-item small { display: block; font-size: 13px; opacity: .7; margin-top: 1px; }
+.mm-item::before { content: ""; position: absolute; left: 4px; top: 18px; width: 8px; height: 8px; transform: rotate(45deg); background: var(--gold, #b8955a); opacity: 0; }
+.mm-item:hover::before, .mm-item:focus-visible::before, .mm-item.main::before { opacity: 1; }
+.mm-item.main b { color: var(--gold-l, #f3e2b8); font-size: clamp(28px, 8vw, 36px); }
+.mm-item:active { transform: translateX(4px); }
+.mm-back { border: 0; background: none; color: var(--gold, #b8955a); font-size: 15px; padding: 8px 0; min-height: 40px; cursor: pointer; }
+.mm-code { display: flex; gap: 8px; width: 100%; padding: 6px 0 4px 22px; }
+.mm-code .code-input { width: 100px; flex: none; }
+.mm-sub { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 10px 0 4px 22px; font-size: 14px; color: var(--bone-d, #b9ab8e); }
+.mm-side .muted { color: var(--bone-d, #b9ab8e); opacity: .8; }
+.mm-rooms { width: 100%; padding-left: 22px; max-height: 30vh; overflow-y: auto; }
+.mm-rooms .room-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid rgba(184, 149, 90, .2); }
+.mm-rooms .room-row span { flex: 1; min-width: 0; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mm-tiles { display: flex; gap: 10px; }
+.mm-tile { flex: 1; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 6px 12px; border: 0; border-radius: 12px;
+  background: rgba(0, 0, 0, .5); box-shadow: inset 0 0 0 1px rgba(184, 149, 90, .3); color: var(--bone, #e6dcc6); font-size: 14px; text-align: left; cursor: pointer; }
+.mm-tile.ready { box-shadow: inset 0 0 0 1px var(--gold, #b8955a); color: var(--gold-l, #f3e2b8); }
+.mm-tile.off { opacity: .6; cursor: default; }
+.mm-ti { font-size: 20px; }
+/* экраны разделов: строка «‹ Меню» вместо ряда из 7 вкладок */
+.sec-head { display: flex; align-items: center; gap: 12px; padding: max(8px, env(safe-area-inset-top)) 16px 8px; max-width: 1232px; width: 100%; margin: 0 auto; box-sizing: border-box; }
+.sec-head h2 { margin: 0; font-size: 22px; color: var(--gold-l, #f3e2b8); }
+.sec-tabs { display: flex; gap: 6px; padding: 0 16px 8px; max-width: 1232px; width: 100%; margin: 0 auto; box-sizing: border-box; overflow-x: auto; }
+.sec-tab { flex: none; min-height: 40px; padding: 6px 14px; border: 0; border-radius: 99px; background: rgba(0, 0, 0, .45); color: var(--bone, #e6dcc6); font-size: 15px; cursor: pointer; }
+.sec-tab.active { background: var(--gold, #b8955a); color: var(--ink, #1f1711); }
+.quests-modal .quests { min-width: min(420px, 80vw); }
+@media (min-width: 900px) {
+  .screen.mm { grid-template: "top top" auto "scene ." auto "side ." 1fr / minmax(340px, 34%) 1fr; }
+  .screen.mm::after { background: linear-gradient(90deg, rgba(8, 5, 3, .92), rgba(8, 5, 3, .6) 34%, transparent 60%), linear-gradient(to bottom, rgba(8, 5, 3, .6), transparent 20%); }
+  .mm-side { justify-content: flex-end; padding: 0 32px 40px 48px; }
+  .mm-scene { justify-content: flex-start; padding: 2vh 32px 0 48px; min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .mm-item { transition: none; } }
+
+/* ---------------- разделы в стиле главного меню (DECISIONS.md, 270) ----------------
+   Одна сцена (bg_lobby) на всех экранах — качается один раз (бюджет первой загрузки, PERFORMANCE.md); фон, контент прямо на ней: без пергаментных панелей и рамок.
+   Элементы — тёмные полупрозрачные плитки с тонкой золотой каймой; заголовки — золотые капители. */
+.screen.sec, .screen.lobby { --tile: rgba(14, 10, 7, .66); --tile-line: rgba(184, 149, 90, .28); position: relative; min-height: 100vh; min-height: 100dvh;
+  background: #0b0806; color: var(--bone, #e6dcc6); }
+/* картина — неподвижный слой под контентом (не background-attachment: fixed: тот тормозит прокрутку на телефонах) */
+.screen.sec::before { content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none; background: #0b0806 url(/img/gen/bg_lobby.webp) 50% 30% / cover no-repeat; }
+.screen.sec::after, .screen.lobby::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(8, 5, 3, .55), rgba(8, 5, 3, .78) 30%, rgba(8, 5, 3, .86)); }
+.screen.sec .panel, .screen.lobby .panel { background: none; border: 0; box-shadow: none; border-radius: 0; padding: 0; color: inherit; }
+.screen.sec .panel::before, .screen.sec .panel::after, .screen.lobby .panel::before, .screen.lobby .panel::after { display: none; }
+.screen.sec .panel h3, .screen.lobby .panel h3, .screen.lobby .panel h2 { color: var(--gold-l, #f3e2b8); font-family: 'Cormorant SC', var(--title, serif); font-size: 22px; }
+.screen.sec .home-body .panel > h3:first-child::after { display: none; }
+.screen.sec .home-body .panel > h3:first-child { padding-bottom: 0; margin-bottom: 8px; }
+.screen.sec .muted, .screen.lobby .muted { color: var(--bone-d, #b9ab8e); }
+.screen.sec .home-body > .panel + .panel { margin-top: 22px; }
+/* плитки */
+.screen.sec .ach, .screen.sec .pick, .screen.sec .stat-tile, .screen.sec .shop-chest, .screen.sec .rule-step,
+.screen.sec .rules .race-chip, .screen.sec .races-grid .race-chip, .screen.sec .card-of-day .cod-body, .screen.sec .anat-legend,
+.screen.lobby .seat, .screen.lobby .chat-log, .screen.lobby .settings-row, .screen.lobby .heroes-help {
+  background: var(--tile); border: 0; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--tile-line); color: var(--bone, #e6dcc6); filter: none; }
+.screen.sec .ach { opacity: .72; }
+.screen.sec .ach.got { opacity: 1; box-shadow: inset 0 0 0 1px var(--gold, #b8955a), 0 0 14px rgba(184, 149, 90, .25); }
+.screen.sec .ach-gems, .screen.sec .ach-reward { color: var(--gold-l, #f3e2b8); }
+.screen.sec .pick.sel, .screen.sec .pick:hover { box-shadow: inset 0 0 0 1.5px var(--gold, #b8955a); }
+.screen.sec .card-of-day .cod-body { padding: 12px; }
+.screen.sec .rule-step b, .screen.sec .rule-step h4, .screen.sec .rules h4, .screen.sec .glossary b { color: var(--gold-l, #f3e2b8); }
+.screen.sec .rules p, .screen.sec .rules li, .screen.sec .glossary, .screen.sec .rule-step { color: var(--bone, #e6dcc6); }
+/* таблица рейтинга: строки с тонкой линией, без бумаги; на телефоне листается внутри себя */
+:is(.screen.sec, html:not([data-theme="kids"]) .modal, html:not([data-theme="kids"]) .results) .table { color: var(--bone, #e6dcc6); }
+:is(.screen.sec, html:not([data-theme="kids"]) .modal, html:not([data-theme="kids"]) .results) .table th { color: var(--bone-d, #b9ab8e); font-weight: 600; background: none; border: 0; border-bottom: 1px solid rgba(184, 149, 90, .28); }
+:is(.screen.sec, html:not([data-theme="kids"]) .modal, html:not([data-theme="kids"]) .results) .table td { border: 0; border-bottom: 1px solid rgba(184, 149, 90, .14); }
+.screen.sec .table td { background: none; }
+.screen.sec .table tr.lb-top td { background: rgba(184, 149, 90, .1); }
+.screen.sec .panel:has(> .table) { overflow-x: auto; }
+/* фильтры коллекции и вкладки — те же «таблетки», что у Славы */
+.screen.sec .race-filter { border-radius: 99px !important; background: var(--tile) !important; color: var(--bone, #e6dcc6) !important;
+  border: 1px solid color-mix(in srgb, var(--race) 55%, transparent) !important; min-height: 36px; }
+.screen.sec .race-filter.sel { background: color-mix(in srgb, var(--race) 45%, #120d0a) !important; color: #fff6e0 !important; border-color: var(--race) !important; }
+/* «откроется за достижение» — тёмная плашка с золотым текстом вместо кремовой */
+.screen.sec .unlock-tag { background: rgba(0, 0, 0, .5); border: 1px solid var(--tile-line); border-radius: 99px; color: var(--gold-l, #f3e2b8); font-weight: 600; font-size: 11.5px; line-height: 1.2; }
+/* в Лавке заголовок «Магазин» повторяет шапку раздела */
+.screen.sec-shop .home-body > div > .panel:first-child > h3:first-child { display: none; }
+.screen.sec .stat-tile b { color: var(--gold-l, #f3e2b8); }
+.screen.sec .stat-tile span { color: var(--bone-d, #b9ab8e); }
+.screen.sec .stat-tile .st-ico { color: var(--gold, #b8955a); }
+.screen.sec .history-log { background: var(--tile); border: 0; box-shadow: inset 0 0 0 1px var(--tile-line); }
+.screen.sec .panel h3 { font-weight: 600; }
+.screen.sec-rules .rules > h2:first-child { display: none; }
+.screen.sec-changelog .mm-back { white-space: nowrap; }
+.patch-notes ul { margin: 10px 0 0; padding-inline-start: 1.25em; line-height: 1.5; }
+.patch-notes li + li { margin-top: 6px; }
+.screen.sec .rules h3 { color: var(--gold-l, #f3e2b8); font-family: 'Cormorant SC', var(--title, serif); }
+.screen.lobby .settings-row, .screen.lobby .heroes-help { padding: 10px 12px; }
+.screen.lobby > .sec-head { position: relative; z-index: 2; }
+
+/* вход: та же сцена, форма — тёмная плитка */
+.screen.auth::before { content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none; background: #0b0806 url(/img/gen/bg_lobby.webp) 50% 30% / cover no-repeat; filter: none; animation: none; }
+.screen.auth::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(to bottom, rgba(8, 5, 3, .3), rgba(8, 5, 3, .75)); }
+html:not([data-theme="kids"]) .auth-card { background: rgba(14, 10, 7, .78); border: 0; border-radius: 16px; box-shadow: 0 12px 30px rgba(0, 0, 0, .6); color: var(--bone, #e6dcc6); }
+html:not([data-theme="kids"]) .auth-card .logo-sub { color: var(--bone-d, #b9ab8e); }
+
+/* окна (меню, профиль, задания, выбор героя…): тёмная плитка вместо пергамента */
+html:not([data-theme="kids"]) .modal { background: #15100b; border: 0; border-radius: 16px; color: var(--bone, #e6dcc6);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .75); }
+html:not([data-theme="kids"]) .modal h2, html:not([data-theme="kids"]) .modal h3 { color: var(--gold-l, #f3e2b8); }
+html:not([data-theme="kids"]) .modal .muted { color: var(--bone-d, #b9ab8e); }
+html:not([data-theme="kids"]) .modal .pick { background: rgba(255, 255, 255, .05); box-shadow: inset 0 0 0 1px rgba(184, 149, 90, .2); }
+html:not([data-theme="kids"]) .modal .pick.sel { box-shadow: inset 0 0 0 1.5px var(--gold, #b8955a); }
+html:not([data-theme="kids"]) .modal .menu-lbl, html:not([data-theme="kids"]) .modal .mi span { color: var(--bone-d, #b9ab8e); }
+html:not([data-theme="kids"]) .modal .avatar-builder { background: rgba(255, 255, 255, .04); border: 0; border-radius: 12px; }
+html:not([data-theme="kids"]) .modal .avatar-builder h4, html:not([data-theme="kids"]) .modal .avatar-builder b { color: var(--gold-l, #f3e2b8); }
+html:not([data-theme="kids"]) .modal .ab-chip { background: rgba(0, 0, 0, .45); color: var(--bone, #e6dcc6); border: 1px solid rgba(184, 149, 90, .3); border-radius: 99px; }
+html:not([data-theme="kids"]) .modal .ab-chip.sel { background: var(--gold, #b8955a); color: var(--ink, #1f1711); border-color: var(--gold-l, #f3e2b8); }
+html:not([data-theme="kids"]) .auth-card .btn-link { color: var(--gold-l, #f3e2b8); }
+
+/* ================= единый стиль элементов управления (DECISIONS.md, 271) ================= */
+
+/* кристалл: залитый гранёный камень без обводки (util.js меняет 💎 в тексте на <i class="gem-i">) */
+.gem-i { display: inline-block; position: relative; width: .95em; height: .8em; margin: 0 .1em; vertical-align: -.06em; flex: none;
+  background: linear-gradient(160deg, #effcff 0%, #9fe0f7 26%, #45a8d6 55%, #1d5e93 100%);
+  clip-path: polygon(22% 0, 78% 0, 100% 34%, 50% 100%, 0 34%); }
+.gem-i::after { content: ""; position: absolute; inset: 0;
+  background: linear-gradient(transparent 31%, rgba(12, 50, 90, .35) 31% 37%, transparent 37%), linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, .45) 38% 52%, transparent 52%); }
+
+/* аватар: диск своего цвета (--av), без золотого кольца; знак светлый */
+/* старые браузеры без color-mix оставляют тёмный диск из theme.css */
+@supports (color: color-mix(in srgb, red, blue)) {
+html:not([data-theme="kids"]) .avatar:not(.custom) { background: radial-gradient(circle at 36% 28%, color-mix(in srgb, var(--av, #8a6a4a) 50%, #3a2c20), color-mix(in srgb, var(--av, #8a6a4a) 16%, #0f0b08) 80%) !important; }
+html:not([data-theme="kids"]) .avatar.custom { background: radial-gradient(circle at 36% 28%, color-mix(in srgb, var(--av, #8a6a4a) 40%, #35291e), color-mix(in srgb, var(--av, #8a6a4a) 12%, #0f0b08) 80%) !important; }
+}
+html:not([data-theme="kids"]) .avatar,
+html:not([data-theme="kids"]) :is(.ps-mini.me, .foe-figure) .avatar { box-shadow: inset 0 1px 0 rgba(255, 240, 210, .28), inset 0 0 0 1px rgba(255, 240, 210, .1), 0 3px 8px rgba(0, 0, 0, .5); }
+html:not([data-theme="kids"]) .avatar:not(.custom) span { color: #f6ecd6; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .6)); }
+
+/* кнопки: спокойные скруглённые плитки. Обычная — тёмная с тонкой каймой; главная — красная заливка;
+   «акцент» (купить, войти) — золотая кайма; опасная — красная кайма. Без глянца и толстых рамок. */
+html:not([data-theme="kids"]) .btn { font-family: 'Cormorant SC', var(--title, serif); font-weight: 600; letter-spacing: .2px; text-shadow: none;
+  border: 0; border-radius: 12px; min-height: 40px; padding: 8px 16px; color: var(--bone, #e6dcc6);
+  background: rgba(255, 240, 210, .07); box-shadow: inset 0 0 0 1px rgba(184, 149, 90, .32); filter: none; transition: background .15s, transform .1s; }
+html:not([data-theme="kids"]) .btn:hover:not(:disabled) { background: rgba(255, 240, 210, .12); box-shadow: inset 0 0 0 1px rgba(184, 149, 90, .6); filter: none; }
+html:not([data-theme="kids"]) .btn:active:not(:disabled) { transform: scale(.97); translate: none; box-shadow: inset 0 0 0 1px rgba(184, 149, 90, .6); filter: none; }
+html:not([data-theme="kids"]) .btn:disabled { opacity: .45; filter: none; }
+html:not([data-theme="kids"]) .btn-primary { color: #fff3e0; background: linear-gradient(180deg, #b8382a, #861d13); box-shadow: inset 0 1px 0 rgba(255, 200, 170, .3), 0 4px 14px rgba(120, 25, 15, .4); }
+html:not([data-theme="kids"]) .btn-primary:hover:not(:disabled) { background: linear-gradient(180deg, #c94232, #94231a); box-shadow: inset 0 1px 0 rgba(255, 200, 170, .3), 0 4px 14px rgba(120, 25, 15, .5); }
+html:not([data-theme="kids"]) .btn-accent { color: var(--gold-l, #f3e2b8); background: rgba(184, 149, 90, .16); box-shadow: inset 0 0 0 1px rgba(216, 182, 112, .6); }
+html:not([data-theme="kids"]) .btn-accent:hover:not(:disabled) { background: rgba(184, 149, 90, .26); }
+html:not([data-theme="kids"]) .btn-green { color: #e3f0cf; background: rgba(90, 130, 60, .22); box-shadow: inset 0 0 0 1px rgba(140, 180, 100, .55); }
+html:not([data-theme="kids"]) .btn-danger { color: #f0a090; background: rgba(160, 40, 25, .14); box-shadow: inset 0 0 0 1px rgba(200, 80, 60, .55); }
+html:not([data-theme="kids"]) .btn-small { min-height: 32px; padding: 4px 12px; border-radius: 99px; font-size: 14px; }
+html:not([data-theme="kids"]) .btn-big { min-height: 52px; border-radius: 14px; font-size: 19px; letter-spacing: .3px; }
+html:not([data-theme="kids"]) .btn-icon { min-height: 0; width: 40px; height: 40px; padding: 0; border-radius: 50%; display: inline-grid; place-items: center; font-family: var(--emoji); }
+html:not([data-theme="kids"]) .btn.pulse { box-shadow: inset 0 0 0 1px var(--gold, #b8955a), 0 0 14px rgba(216, 182, 112, .35); }
+html:not([data-theme="kids"]) .btn-link { background: none; box-shadow: none; min-height: 0; padding: 4px 0; font-family: var(--sans, sans-serif); }
+
+/* выбор из нескольких вариантов — ряд «таблеток» вместо выпадающего списка */
+.choice { display: flex; flex-wrap: wrap; gap: 6px; }
+.choice .chip { min-height: 36px; padding: 6px 14px; border: 0; border-radius: 99px; cursor: pointer; font: 600 14px / 1.2 var(--sans, sans-serif);
+  color: var(--bone, #e6dcc6); background: rgba(255, 240, 210, .07); box-shadow: inset 0 0 0 1px rgba(184, 149, 90, .3); transition: background .15s; }
+.choice .chip:hover:not(:disabled) { background: rgba(255, 240, 210, .13); }
+.choice .chip.on { color: var(--ink, #1f1711); background: var(--gold, #b8955a); box-shadow: none; }
+.choice .chip:disabled { cursor: default; }
+.choice .chip:disabled:not(.on) { opacity: .45; }
+html[data-theme="kids"] .choice .chip { color: #3a2313; background: #fff7e6; box-shadow: inset 0 0 0 2px #e8c58a; }
+html[data-theme="kids"] .choice .chip.on { background: #f59e0b; color: #fff; box-shadow: none; }
+/* меню настроек и настройки комнаты: подпись сверху, «таблетки» под ней */
+.menu-row.stack { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+.menu-row .choice .chip { font-size: 13px; padding: 5px 12px; }
+.settings-row { display: flex; flex-direction: column; gap: 12px; }
+.setting { display: flex; flex-direction: column; align-items: stretch; gap: 6px; font-weight: 600; }
+.setting > span { color: var(--bone-d, #b9ab8e); font-size: 13px; }
+html[data-theme="kids"] .setting > span { color: inherit; }
+/* поля ввода: тёмные, со скруглением и тонкой каймой (вместо кремовой бумаги) */
+html:not([data-theme="kids"]) .input { background: rgba(0, 0, 0, .42); color: var(--bone, #e6dcc6); border: 0; border-radius: 12px; min-height: 42px;
+  box-shadow: inset 0 0 0 1px rgba(184, 149, 90, .35); font-family: var(--sans, sans-serif); }
+html:not([data-theme="kids"]) .input::placeholder { color: rgba(230, 220, 198, .45); }
+html:not([data-theme="kids"]) .input:focus { outline: none; box-shadow: inset 0 0 0 1.5px var(--gold, #b8955a); }
+.screen.lobby .seat.empty, .screen.lobby .seat small { color: var(--bone-d, #b9ab8e); }
+.screen.lobby .room-code { background: rgba(0, 0, 0, .45); border: 0; border-radius: 10px; box-shadow: inset 0 0 0 1px rgba(184, 149, 90, .45); color: var(--gold-l, #f3e2b8); }
+
+/* ---------------- партия: те же плитки и кнопки ----------------
+   Стол, книга и карты остаются рисованными (это «вещи» игры); всплывающие подсказки, описания, журнал,
+   итоги и кнопки — тёмные плитки, как в меню. */
+html:not([data-theme="kids"]) .coach, html:not([data-theme="kids"]) #tooltip, html:not([data-theme="kids"]) .kw-box,
+html:not([data-theme="kids"]) .phrases, html:not([data-theme="kids"]) .zoom-sheet, html:not([data-theme="kids"]) .g-side, html:not([data-theme="kids"]) .results {
+  background: #17110c !important; background-image: none !important; color: var(--bone, #e6dcc6) !important; border: 0 !important; border-radius: 14px !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .65) !important; }
+html:not([data-theme="kids"]) :is(.coach, #tooltip, .kw-box, .zoom-sheet, .g-side, .results) :is(b, strong, h3, h4) { color: var(--gold-l, #f3e2b8); }
+html:not([data-theme="kids"]) :is(.coach, #tooltip, .kw-box, .zoom-sheet, .g-side, .results) .muted { color: var(--bone-d, #b9ab8e); }
+html:not([data-theme="kids"]) .phrase-btn { background: rgba(255, 240, 210, .07); color: var(--bone, #e6dcc6); border-radius: 99px; box-shadow: inset 0 0 0 1px rgba(184, 149, 90, .3); }
+html:not([data-theme="kids"]) .coach .btn-link, html:not([data-theme="kids"]) .results .btn-link { color: var(--gold-l, #f3e2b8); }
+/* покупка в лавке: скруглённые плашки; «нет денег» — тёмная плитка */
+html:not([data-theme="kids"]) .price-plate { border: 0; border-radius: 10px; }
+html:not([data-theme="kids"]) .price-plate.ok { background: linear-gradient(180deg, #b8382a, #861d13); box-shadow: inset 0 1px 0 rgba(255, 200, 170, .3), 0 3px 8px rgba(120, 25, 15, .35); }
+html:not([data-theme="kids"]) .price-plate.no { background: rgba(0, 0, 0, .5); color: var(--bone-d, #b9ab8e); box-shadow: inset 0 0 0 1px rgba(184, 149, 90, .22); }
+html:not([data-theme="kids"]) .shop-btn { border: 0; border-radius: 99px; padding: 4px 12px; min-height: 28px; color: var(--bone, #e6dcc6); font-weight: 600;
+  background: rgba(0, 0, 0, .5); box-shadow: inset 0 0 0 1px rgba(184, 149, 90, .38); text-shadow: none; }
+html:not([data-theme="kids"]) .shop-btn.freeze { box-shadow: inset 0 0 0 1px rgba(140, 190, 220, .5); color: #d6ecf7; }
+html:not([data-theme="kids"]) .shop-btn.freeze.on { background: rgba(90, 150, 190, .35); box-shadow: inset 0 0 0 1px #9fd0ea; animation: none; }
+/* журнал на тёмной плитке: светлые цвета строк */
+html:not([data-theme="kids"]) :is(.g-side, .modal) .log-turn { color: var(--gold, #b8955a); }
+html:not([data-theme="kids"]) :is(.g-side, .modal) .log-dmg { color: #f08a78; }
+html:not([data-theme="kids"]) :is(.g-side, .modal) .log-ally { color: #c6b0e0; }
+html:not([data-theme="kids"]) :is(.g-side, .modal) .log-buy { color: #b5d08e; }
+html:not([data-theme="kids"]) .modal-x { border: 0; border-radius: 50%; background: rgba(255, 240, 210, .08); box-shadow: inset 0 0 0 1px rgba(184, 149, 90, .4); }
+/* выбор лица в конструкторе: без светлой подложки; выбранное — золотое кольцо */
+html:not([data-theme="kids"]) .ab-opt { background: transparent; border: 2px solid transparent; padding: 2px; }
+html:not([data-theme="kids"]) .ab-opt.sel { border-color: var(--gold, #b8955a); }
+
+/* ================= кнопки без обводок (DECISIONS.md, 272) =================
+   Кнопка отличается только заливкой: обычная — светлая полупрозрачная, акцент — золотая, главная — красная,
+   опасная — приглушённо-красная. Выбранное — заливка, а не кольцо. */
+html:not([data-theme="kids"]) :is(.btn, .btn:hover:not(:disabled), .btn:active:not(:disabled), .menu-toggle.on, .btn-icon, .modal-x,
+  .choice .chip, .shop-btn, .shop-btn.freeze, .shop-btn.freeze.on, .price-plate.no, .phrase-btn, .mm-tile, .mm-tile.ready, .race-filter, .modal .ab-chip, .room-code) {
+  box-shadow: none !important; border: 0 !important; }
+html:not([data-theme="kids"]) .btn { background: rgba(255, 240, 210, .1); }
+html:not([data-theme="kids"]) .btn:hover:not(:disabled) { background: rgba(255, 240, 210, .16); }
+html:not([data-theme="kids"]) .btn-primary, html:not([data-theme="kids"]) .btn-primary:hover:not(:disabled) { background: linear-gradient(180deg, #c03c2d, #8c2015); }
+html:not([data-theme="kids"]) .btn-primary { box-shadow: 0 4px 14px rgba(120, 25, 15, .4) !important; }
+html:not([data-theme="kids"]) .btn-accent { color: var(--ink, #1f1711); background: linear-gradient(180deg, #d8b675, #b08a4c); }
+html:not([data-theme="kids"]) .btn-accent:hover:not(:disabled) { background: linear-gradient(180deg, #e4c385, #bd9656); }
+html:not([data-theme="kids"]) .btn-green { background: rgba(110, 150, 70, .35); }
+html:not([data-theme="kids"]) .btn-danger { color: #ffd2c8; background: rgba(170, 45, 30, .32); }
+html:not([data-theme="kids"]) .btn-danger:hover:not(:disabled) { background: rgba(170, 45, 30, .45); }
+html:not([data-theme="kids"]) .btn.pulse { box-shadow: 0 0 16px rgba(216, 182, 112, .45) !important; }
+html:not([data-theme="kids"]) .menu-toggle.on { background: rgba(184, 149, 90, .35); }
+html:not([data-theme="kids"]) .btn-link { background: none !important; }
+html:not([data-theme="kids"]) .choice .chip { background: rgba(255, 240, 210, .1); }
+html:not([data-theme="kids"]) .choice .chip.on { background: var(--gold, #b8955a); }
+html:not([data-theme="kids"]) .shop-btn { background: rgba(255, 240, 210, .12); }
+html:not([data-theme="kids"]) .shop-btn.freeze { background: rgba(90, 150, 190, .25); }
+html:not([data-theme="kids"]) .shop-btn.freeze.on { background: rgba(110, 175, 215, .55); color: #fff; }
+html:not([data-theme="kids"]) .price-plate.no { background: rgba(255, 240, 210, .08); }
+html:not([data-theme="kids"]) .phrase-btn { background: rgba(255, 240, 210, .1); }
+html:not([data-theme="kids"]) .modal-x { background: rgba(255, 240, 210, .12); }
+.mm-tile { background: rgba(0, 0, 0, .55); }
+.mm-tile.ready { background: rgba(184, 149, 90, .3); }
+.screen.sec .race-filter { background: rgba(0, 0, 0, .5) !important; }
+html:not([data-theme="kids"]) .modal .ab-chip { background: rgba(255, 240, 210, .1); }
+html:not([data-theme="kids"]) .modal .ab-chip.sel { background: var(--gold, #b8955a); color: var(--ink, #1f1711); }
+html:not([data-theme="kids"]) .input { box-shadow: none; background: rgba(0, 0, 0, .5); }
+html:not([data-theme="kids"]) .input:focus { box-shadow: 0 0 0 2px rgba(184, 149, 90, .5); }
+/* плитки выбора (лица, рубашки, скины, цвета): выбранное — светлая заливка / крупнее, остальные приглушены */
+html:not([data-theme="kids"]) :is(.pick, .pick.sel, .pick:hover, .skin-dot, .ab-opt, .ab-opt.sel, .ab-swatch, .ab-swatch.sel) { box-shadow: none !important; border-color: transparent !important; }
+html:not([data-theme="kids"]) .pick { background: rgba(0, 0, 0, .45) !important; }
+html:not([data-theme="kids"]) .pick:hover { background: rgba(255, 240, 210, .1) !important; }
+html:not([data-theme="kids"]) .pick.sel { background: rgba(184, 149, 90, .38) !important; }
+html:not([data-theme="kids"]) :is(.ab-opt, .ab-swatch, .skin-dot) { transition: opacity .15s, transform .15s; }
+html:not([data-theme="kids"]) :is(.ab-opt, .ab-swatch):not(.sel) { opacity: .55; }
+html:not([data-theme="kids"]) :is(.ab-opt, .ab-swatch).sel { transform: scale(1.12); }
+html:not([data-theme="kids"]) .ab-opt.sel { background: rgba(184, 149, 90, .45); }
+html:not([data-theme="kids"]) .skin-dot.sel { transform: scale(1.15); }
+
+/* Игровые панели в тёмной теме — полупрозрачные плитки, как в главном меню. */
+html:not([data-theme="kids"]) :is(.g-top .chip, .turn-banner, .phase-steps, .p-strip, .hud,
+  .me-seat, .aseat .seat-plate, .pk-target, .arena-emotes .emotes, .pile-owner, .cpile-count),
+html:not([data-theme="kids"]) .game .screen > .hint-line {
+  background: rgba(14, 10, 8, .82);
+  color: var(--bone);
+  border: 0;
+  border-radius: 12px;
+  box-shadow: none;
+}
+html:not([data-theme="kids"]) :is(.g-top .chip, .turn-banner, .phase-steps, .p-strip, .pile-owner, .cpile-count),
+html:not([data-theme="kids"]) .game .screen > .hint-line {
+  border-radius: 99px;
+}
+html:not([data-theme="kids"]) .game .screen > .hint-line { backdrop-filter: none; }
+html:not([data-theme="kids"]) .g-top { filter: none; }
+html:not([data-theme="kids"]) .game.v3 .p-strip { flex: 0 1 auto; }
+html:not([data-theme="kids"]) .coach-ring {
+  border: 0;
+  border-radius: 12px;
+  box-shadow: 0 0 14px 4px rgba(216, 182, 112, .65);
+  animation: none;
+}
+html:not([data-theme="kids"]) .g-top .round-chip b { color: var(--gold-l); }
+html:not([data-theme="kids"]) .g-top .rage-chip { background: #63241d; }
+html:not([data-theme="kids"]) .phase-steps { gap: 3px; padding: 2px; }
+html:not([data-theme="kids"]) .phase-steps .ps { color: var(--bone-d); border-radius: 99px; }
+html:not([data-theme="kids"]) .phase-steps .ps.done { color: #b5cd98; }
+html:not([data-theme="kids"]) .phase-steps .ps.on {
+  background: #9c2c22;
+  color: #fff3e0;
+  box-shadow: none;
+  text-shadow: none;
+}
+html:not([data-theme="kids"]) .phase-steps .ps + .ps::before { content: none; }
+html:not([data-theme="kids"]) :is(.m-hp, .seat-status, .race-chip, .badge, .shield-badge, .score-chip, .timer) {
+  border: 0;
+  border-radius: 99px;
+  box-shadow: none;
+}
+html:not([data-theme="kids"]) .m-hp.low { background: #a52e24; }
+html:not([data-theme="kids"]) .ps-mini.me .m-hp { color: #271a10; background: var(--gold-l); text-shadow: none; }
+html:not([data-theme="kids"]) .ps-mini.me .m-hp.low { color: #fff3e0; background: #a52e24; }
+html:not([data-theme="kids"]) .timer-fill { border-radius: inherit; }
+html:not([data-theme="kids"]) .aseat.is-ready .seat-plate { background: rgba(40, 54, 29, .9); }
+html:not([data-theme="kids"]) :is(.aseat.current .seat-plate, .me-seat.current) { background: rgba(93, 30, 21, .94); }
+html:not([data-theme="kids"]) :is(.seat-status.st-ready, .race-chip.ally-on) { background: rgba(132, 172, 91, .3); }
+html:not([data-theme="kids"]) .pk-target:hover { background: #63241d; box-shadow: none; }
+
+html:not([data-theme="kids"]) :is(.hud .purse, .score-chip, .mini-empty, .emote-btn) {
+  background: rgba(255, 240, 210, .1);
+  border: 0;
+  box-shadow: none;
+}
+html:not([data-theme="kids"]) :is(.hud .purse, .mini-empty, .pile, .emote-btn) { border-radius: 10px; }
+html:not([data-theme="kids"]) .pile:hover { background: rgba(255, 240, 210, .1); }
+html:not([data-theme="kids"]) .hud .stash-line { color: #b6dce2; }
+html:not([data-theme="kids"]) .hp {
+  display: flex;
+  align-items: center;
+  background: #281413;
+  border: 0;
+  border-radius: 99px;
+  box-shadow: none;
+}
+html:not([data-theme="kids"]) .hp :is(.hp-fill, .hp-ghost, .shield-badge) { border-radius: 99px !important; }
+html:not([data-theme="kids"]) .hp-fill { background: #9c2c22; box-shadow: none; }
+html:not([data-theme="kids"]) .hp-fill.mid { background: #883b28; }
+html:not([data-theme="kids"]) .hp-fill.low { background: #77231c; }
+html:not([data-theme="kids"]) .game.my-turn::after { box-shadow: inset 0 0 45px rgba(251, 191, 36, .18); }
+
+@media (max-width: 440px) {
+  html:not([data-theme="kids"]) .g-top .menu-btn { width: 36px; padding: 0; justify-content: center; }
+  html:not([data-theme="kids"]) .g-top .icons-btn + .menu-btn { margin-left: 0; }
+}
+@media (max-width: 360px) {
+  html:not([data-theme="kids"]) .game.v3 .g-top { flex-wrap: wrap; }
+  html:not([data-theme="kids"]) .game.v3 .p-strip { order: 12; flex-basis: 100%; background: none; }
+}
+
+/* Остальные разделы и окна используют те же заливки. */
+html:not([data-theme="kids"]) :is(.screen.sec, .screen.lobby) :is(.ach, .stat-tile, .shop-chest, .rule-step,
+  .rules .race-chip, .cod-body, .anat-legend, .seat, .chat-log, .settings-row, .heroes-help, .history-log, .unlock-tag) {
+  border: 0;
+  box-shadow: none;
+}
+html:not([data-theme="kids"]) .screen.sec .ach.got { background: rgba(184, 149, 90, .24); }
+html:not([data-theme="kids"]) .skin-dot.sel:not(:focus-visible) { outline: none; }
+html:not([data-theme="kids"]) :is(.mm .room-row, .lobby .waiting, .modal .quest, .modal .history-log,
+  .modal .hero-card, .modal .rule-step, .modal .rules .race-chip, .modal .anat-legend, .results .pod-step) {
+  background: rgba(255, 240, 210, .08);
+  color: var(--bone);
+  border: 0;
+  border-radius: 12px;
+  box-shadow: none;
+}
+html:not([data-theme="kids"]) .mm .room-row { padding-inline: 8px; margin-bottom: 4px; }
+html:not([data-theme="kids"]) .mm .room-row span { color: var(--bone-d); }
+html:not([data-theme="kids"]) .lobby :is(.hero-tag, .lore),
+html:not([data-theme="kids"]) .modal :is(.hero-card b, .rule-step h4, .rules h4, .race-chip b, .anat-row b, .q-gems) { color: var(--gold-l); }
+html:not([data-theme="kids"]) .modal .hero-card small { color: var(--bone-d); }
+html:not([data-theme="kids"]) .modal .hero-card:hover { background: rgba(255, 240, 210, .14); }
+html:not([data-theme="kids"]) .modal .hero-card.sel { background: rgba(184, 149, 90, .27); }
+html:not([data-theme="kids"]) .modal .quest.done { background: rgba(110, 150, 70, .25); }
+html:not([data-theme="kids"]) .modal :is(.q-bar, .q-fill) { border-radius: 99px; }
+html:not([data-theme="kids"]) :is(.modal, .screen.sec) :is(.rs-n, .anat-pin) { background: #9c2c22; border: 0; box-shadow: none; border-radius: 50%; }
+html:not([data-theme="kids"]) .chat-bubble {
+  background: #28221a !important;
+  color: var(--bone);
+  border: 0;
+  border-radius: 12px !important;
+  box-shadow: none;
+}
+html:not([data-theme="kids"]) .chat-msg.mine .chat-bubble { background: #402720 !important; }
+html:not([data-theme="kids"]) .chat-bubble b { color: var(--gold-l); }
+html:not([data-theme="kids"]) .results .pod-1 .pod-step { background: rgba(184, 149, 90, .32); }
+html:not([data-theme="kids"]) .results :is(.lore, .res-cheer) { color: var(--bone-d) !important; }
+
+.results { max-height: min(94vh, calc(100dvh - 32px)); }
+.results .pod-name { white-space: normal; overflow-wrap: anywhere; }
+.results .res-player { overflow-wrap: anywhere; }
+.results .title-chip { gap: 4px; max-width: 100%; overflow-wrap: anywhere; }
+.results .title-chip span { line-height: 1.25; }
+html:not([data-theme="kids"]) .results :is(.res-title, .pod.me .pod-name) { color: var(--gold-l); text-shadow: none; }
+html:not([data-theme="kids"]) .results :is(.pod-name, .res-player, .title-chip span) { color: var(--bone); }
+html:not([data-theme="kids"]) .results .title-chip { background: rgba(255, 240, 210, .08); border: 0; border-radius: 12px; }

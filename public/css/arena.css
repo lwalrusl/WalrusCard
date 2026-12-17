@@ -1,0 +1,266 @@
+.arena-screen {
+  --caster-ink: #fff0cc;
+  --caster-panel: #201712;
+  --caster-border: #8d7050;
+  --caster-accent: #ffd887;
+}
+
+.arena-screen .caster {
+  --figure-size: 80px;
+  width: 140px;
+  gap: 0;
+  text-align: center;
+}
+
+.arena-screen .caster.caster-me {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  left: 50%;
+  bottom: 4px;
+  max-width: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  transform: translateX(-50%);
+}
+
+.caster-figure {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--figure-size);
+  height: var(--figure-size);
+  isolation: isolate;
+  margin-bottom: 3px;
+}
+
+.caster-figure::before {
+  content: "";
+  position: absolute;
+  inset: auto 1px 3px;
+  height: 24%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #0d0908 10%, transparent 72%);
+}
+
+.caster.current .caster-figure::before {
+  border: 1px solid var(--caster-accent);
+  background: radial-gradient(ellipse, #9f591e 5%, #faad4b55 67%, transparent 70%);
+  box-shadow: 0 0 13px #faad4b88;
+}
+
+.caster-body {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  transform-origin: 50% 85%;
+}
+
+.caster-body > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.caster-cloak {
+  position: relative;
+  width: 82%;
+  height: 86%;
+  display: grid;
+  place-items: start center;
+  padding-top: 9%;
+  font-size: calc(var(--figure-size) * .46);
+  line-height: 1;
+  isolation: isolate;
+}
+
+.caster-cloak::before {
+  content: "";
+  position: absolute;
+  inset: 3% 3% 1%;
+  z-index: -1;
+  border-radius: 48% 48% 20% 20%;
+  clip-path: polygon(15% 31%, 28% 7%, 50% 0, 72% 7%, 85% 31%, 75% 59%, 98% 92%, 73% 100%, 27% 100%, 2% 92%, 25% 59%);
+  background:
+    linear-gradient(117deg, transparent 37%, #f3cb7c77 45%, transparent 48%),
+    linear-gradient(160deg, color-mix(in srgb, var(--caster-color) 45%, #291e27), #24171d 60%, #100c10);
+}
+
+.caster-hand {
+  position: absolute;
+  left: 67%;
+  top: 57%;
+  width: 24%;
+  aspect-ratio: 5 / 7;
+  transform: rotate(18deg);
+  pointer-events: none;
+}
+
+.caster-hand .card-back {
+  padding: 1px;
+  box-shadow: 0 1px 4px #000b;
+}
+
+.caster-plate {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 3px 4px;
+  border: 1px solid var(--caster-border);
+  border-radius: 7px;
+  background: var(--caster-panel);
+  color: var(--caster-ink);
+  cursor: pointer;
+  font: inherit;
+}
+
+.caster.current .caster-plate {
+  border-color: var(--caster-accent);
+  background: #422818;
+}
+
+.caster-plate:focus-visible {
+  outline: 2px solid var(--caster-accent);
+  outline-offset: 2px;
+}
+
+.caster-name {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 800 15px/1.1 var(--sans, sans-serif);
+}
+
+.caster-stats {
+  display: flex;
+  justify-content: center;
+  gap: 0 6px;
+  color: #e4d3b3;
+  font: 700 12px/1.25 var(--sans, sans-serif);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.caster-health { color: #ffb8a6; }
+.caster-health.low { color: #ff8673; }
+.caster-shield { color: #b6d4fd; }
+.caster-score { color: #ffdc91; }
+
+.caster-status {
+  min-height: 1.4em;
+  padding: 1px 4px 0;
+  color: #f0dfc5;
+  font: 700 11px/1.3 var(--sans, sans-serif);
+  text-shadow: 0 1px 3px #000, 0 1px 6px #000;
+}
+
+.caster-status.casting { color: var(--caster-accent); }
+.caster-details .badges { justify-content: flex-start; }
+
+.arena-screen .pile-owner {
+  max-width: min(160px, 42vw);
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-inline: 8px;
+}
+
+.arena-screen .spec-note {
+  position: absolute;
+  inset: auto 0 0;
+  font-size: 13px;
+}
+
+body:has(.game.screen-circle.stage-resolve) #toasts {
+  top: calc(48px + env(safe-area-inset-top));
+  bottom: auto;
+  max-width: 90vw;
+}
+
+.landing-card { visibility: hidden; }
+
+.caster-flight {
+  position: fixed;
+  z-index: 240;
+  pointer-events: none;
+  transform-origin: center;
+}
+
+.caster-flight > .card { --w: var(--pw); margin: 0; }
+
+.float.cast-feedback {
+  z-index: 95;
+  max-width: 128px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid #9a8069;
+  background: #211710f5;
+  text-align: center;
+  font: 800 13px/1.2 var(--sans, sans-serif);
+  text-shadow: none;
+  animation: castFeedback 1s both;
+}
+
+.float.cast-feedback.dmg { color: #ffc0ae; }
+.float.cast-feedback.dmg::before { content: none; }
+
+@keyframes castFeedback {
+  0%, 74% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@media (max-width: 1100px) and (orientation: portrait) {
+  .arena-screen .arena-stage { gap: 2px; }
+  .arena-screen .foes.n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+  .arena-screen .foes .caster.foe {
+    display: flex;
+    --figure-size: clamp(50px, 14vw, 72px);
+    width: 100%;
+    max-width: 140px;
+    justify-self: center;
+    gap: 0;
+  }
+  .arena-screen .caster.caster-me {
+    --figure-size: clamp(50px, 14vw, 72px);
+    position: relative;
+    left: auto;
+    bottom: auto;
+    align-self: center;
+    transform: none;
+  }
+  .arena-screen .foes.n4 .caster-stats {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    justify-content: space-evenly;
+    gap: 0 2px;
+  }
+  .foes.n4 .caster-queue { grid-column: 2; grid-row: 2; }
+  .foes.n4 .caster-score { grid-column: 1; grid-row: 2; }
+  .arena-screen .foes.n4 .caster-name { font-size: 13px; }
+  .arena-screen .foes.n5 {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .arena-screen .foes.n5 .caster { width: calc((100% - 12px) / 3); }
+  .arena-screen .spec-note { position: relative; }
+  .arena-screen .cpile { --pw: clamp(90px, min(34vw, 25dvh), 160px); }
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .arena-screen .caster {
+    --figure-size: 46px;
+    width: clamp(86px, 16vw, 124px);
+  }
+  .arena-screen .caster.foe { top: calc((var(--y) - 14) * .55%); }
+  .arena-screen .caster.caster-me { left: 14%; bottom: 0; }
+  .arena-screen .caster-name { font-size: 13px; }
+  .arena-screen .caster-plate { min-height: 32px; }
+  .arena-screen .caster-stats { gap: 0 4px; }
+  .arena-screen .cpile { --pw: min(27dvh, 118px); }
+}

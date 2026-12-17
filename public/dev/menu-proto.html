@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Прототип главного меню</title>
+<link rel="stylesheet" href="/css/fonts.css">
+<style>
+:root{
+  --gold:#c9a464; --gold-l:#f1dca6; --gold-d:#7a5a2c; --bone:#efe3c8; --ink:#1c130c;
+  --wood:#2a1c12; --wood-d:#150d08; --blood:#9b2318; --blood-l:#d0472f;
+  --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#0b0705;color:var(--bone);font-family:'Alegreya Sans',sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+.home{position:relative;height:100dvh;max-width:520px;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;isolation:isolate}
+/* сцена: картина + тёплый «прожектор» за картой + виньетка; всё статично */
+.home::before{content:"";position:absolute;inset:0;z-index:-2;background:#0b0705 url(/img/gen/bg_lobby.webp) 50% 30%/cover no-repeat}
+.home::after{content:"";position:absolute;inset:0;z-index:-1;background:
+  radial-gradient(60% 34% at 50% 42%,rgba(255,214,150,.30),rgba(255,190,110,.08) 60%,transparent 75%),
+  radial-gradient(120% 70% at 50% 40%,transparent 40%,rgba(8,5,3,.85) 100%),
+  linear-gradient(to bottom,rgba(8,5,3,.75),transparent 18%,transparent 58%,rgba(10,6,4,.96) 80%)}
+
+/* верх: медальон игрока, гербовой медальон с кристаллами, круглые значки */
+.top{display:flex;align-items:center;gap:8px;padding:calc(10px + var(--safe-t)) 12px 0}
+.me{display:flex;align-items:center;gap:8px;min-width:0}
+.ava{position:relative;width:46px;height:46px;border-radius:50%;flex:none;
+  background:url(/img/cards/s_walrus.webp) 50% 28%/160% auto;
+  box-shadow:0 0 0 2px var(--gold-d),0 0 0 3px var(--gold),0 3px 8px rgba(0,0,0,.6)}
+.lvl{position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;transform:rotate(45deg);
+  background:linear-gradient(135deg,var(--gold-l),var(--gold) 50%,var(--gold-d));box-shadow:0 1px 3px #000}
+.lvl b{display:block;transform:rotate(-45deg);font:700 11px/20px 'Alegreya Sans';color:var(--ink);text-align:center}
+.me-name{font:600 17px/1 'Cormorant SC',serif;color:var(--gold-l);text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me-sub{font-size:12px;color:#c9b48d;opacity:.85}
+.grow{flex:1}
+.gems{display:flex;align-items:center;gap:6px;height:30px;padding:0 12px 0 6px;border-radius:15px;
+  background:linear-gradient(#1d130b,#0f0905);box-shadow:inset 0 0 0 1px rgba(201,164,100,.55),0 2px 6px rgba(0,0,0,.5);
+  font:700 15px 'Alegreya Sans';color:var(--gold-l)}
+.gem{width:16px;height:16px;transform:rotate(45deg);background:linear-gradient(135deg,#bff0ff,#3aa0c8 55%,#1b4f72);box-shadow:0 0 0 1px #0d2a3d}
+.rnd{position:relative;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 35%,#3a2716,#140c06);box-shadow:0 0 0 1.5px var(--gold-d),inset 0 1px 0 rgba(255,220,160,.25),0 2px 6px rgba(0,0,0,.6)}
+.rnd .ic{width:20px;height:20px}
+.dot{position:absolute;top:-1px;right:-1px;width:11px;height:11px;border-radius:50%;background:var(--blood-l);box-shadow:0 0 0 2px #140c06}
+
+/* значок из нашего набора: белая форма → золотая через маску */
+.ic{display:inline-block;background:linear-gradient(170deg,var(--gold-l),var(--gold) 55%,var(--gold-d));
+  -webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+
+.logo{text-align:center;margin-top:6px;font:400 22px/1.02 'Ruslan Display',serif;color:var(--gold-l);letter-spacing:.5px;
+  text-shadow:0 2px 0 #3a2410,0 3px 10px rgba(0,0,0,.8)}
+.logo small{display:block;font-size:13px;letter-spacing:3px;color:#d9bf86}
+
+/* сцена с картами режимов: свайп на scroll-snap, без JS-анимаций */
+.stage{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
+.modes{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:14px 0 4px}
+.modes::-webkit-scrollbar{display:none}
+.mode{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center}
+.card{position:relative;width:min(58vw,240px,calc(32dvh * 5 / 7 * 1.4));aspect-ratio:5/7;border-radius:12px;padding:5px;
+  background:linear-gradient(150deg,var(--gold-l),var(--gold) 30%,var(--gold-d) 60%,var(--gold) 85%,var(--gold-l));
+  box-shadow:0 18px 30px rgba(0,0,0,.65),0 0 0 1px #3a2410;transition:transform .2s}
+.card:active{transform:scale(.97)}
+.card .art{position:absolute;inset:5px;border-radius:8px;background:#000 var(--art) center/cover;box-shadow:inset 0 0 0 2px #2a170a,inset 0 0 24px rgba(0,0,0,.55)}
+.crest{position:absolute;left:50%;top:-14px;width:30px;height:30px;transform:translateX(-50%) rotate(45deg);
+  background:linear-gradient(135deg,var(--gold-l),var(--gold-d));box-shadow:0 2px 6px rgba(0,0,0,.6)}
+.crest::after{content:"";position:absolute;inset:5px;background:linear-gradient(135deg,#ffc58a,var(--blood) 60%,#4a0c06)}
+.mode:nth-child(2) .crest::after{background:linear-gradient(135deg,#d9f5a8,#4d7a2c 60%,#1d3510)}
+.mode:nth-child(3) .crest::after{background:linear-gradient(135deg,#bfe6ff,#2f6fa8 60%,#10304d)}
+.mode:nth-child(4) .crest::after{background:linear-gradient(135deg,#e6ccff,#6a3fa0 60%,#2b1445)}
+/* табличка с названием: картуш с «ушами» */
+.plate{position:relative;margin-top:-22px;z-index:1;min-width:190px;padding:7px 26px 8px;text-align:center;
+  background:linear-gradient(#f6ecd3,#dcc89f);color:var(--ink);
+  clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,12px 100%,0 50%);
+  filter:drop-shadow(0 0 0 var(--gold-d))}
+.plate-wrap{filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+.plate-edge{padding:2px;background:linear-gradient(var(--gold-l),var(--gold-d));
+  clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,12px 100%,0 50%);margin-top:-22px;position:relative;z-index:1}
+.plate-edge .plate{margin:0}
+.plate b{display:block;font:700 19px/1.05 'Cormorant SC',serif}
+.plate span{font-size:12.5px;color:#5a4329}
+.arrow{position:absolute;top:44%;width:44px;height:64px;display:grid;place-items:center;z-index:2}
+.arrow i{width:22px;height:34px;background:linear-gradient(var(--gold-l),var(--gold-d));
+  clip-path:polygon(100% 0,35% 50%,100% 100%,65% 50%);filter:drop-shadow(0 2px 2px #000)}
+.arrow.l{left:max(4px,calc(50% - 170px))}
+.arrow.r{right:max(4px,calc(50% - 170px))}
+.arrow.r i{transform:scaleX(-1)}
+.pips{display:flex;justify-content:center;gap:8px;margin-top:10px}
+.pips i{width:7px;height:7px;transform:rotate(45deg);background:rgba(201,164,100,.35)}
+.pips i.on{background:var(--gold-l);box-shadow:0 0 6px rgba(241,220,166,.7)}
+
+/* главная кнопка: красное дерево с латунной окантовкой */
+.cta{display:block;margin:12px auto 0;width:min(78%,300px);height:54px;border-radius:27px;position:relative;
+  background:linear-gradient(#e0583c,#a3271a 48%,#6e140b);color:#fff3dc;
+  font:700 22px/54px 'Cormorant SC',serif;letter-spacing:1px;text-shadow:0 2px 0 #4a0a05;
+  box-shadow:0 0 0 2px #3a0d06,0 0 0 4px var(--gold),0 0 0 5px #3a2410,0 8px 18px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,220,180,.45);transition:transform .12s}
+.cta:active{transform:translateY(2px) scale(.98)}
+.cta::before,.cta::after{content:"";position:absolute;top:50%;width:12px;height:12px;margin-top:-6px;transform:rotate(45deg);
+  background:linear-gradient(135deg,var(--gold-l),var(--gold-d));box-shadow:0 0 0 1px #3a2410}
+.cta::before{left:-9px}.cta::after{right:-9px}
+
+/* характеристики — без плашек: значок, число, подпись */
+.stats{display:flex;justify-content:space-around;padding:14px 14px 0}
+.st{display:flex;align-items:center;gap:7px}
+.st .ic{width:26px;height:26px;flex:none}
+.st b{display:block;font:700 17px/1 'Alegreya Sans';color:#fff3dc}
+.st span{font-size:11.5px;color:#b9a27a}
+
+/* задание дня — свиток-строка с тонкой полосой */
+.quest{display:flex;align-items:center;gap:10px;margin:12px 16px 0;padding:8px 12px;border-radius:12px;
+  background:linear-gradient(90deg,rgba(40,26,14,.9),rgba(40,26,14,.4));box-shadow:inset 0 1px 0 rgba(241,220,166,.12)}
+.quest .ic{width:24px;height:24px;flex:none}
+.q-t{flex:1;min-width:0;font-size:13.5px;color:#eadbb9}
+.q-bar{height:4px;margin-top:5px;border-radius:2px;background:rgba(0,0,0,.6)}
+.q-bar i{display:block;height:100%;width:33%;border-radius:2px;background:linear-gradient(90deg,var(--gold-d),var(--gold-l))}
+.q-gem{display:flex;align-items:center;gap:5px;font:700 13px 'Alegreya Sans';color:var(--gold-l)}
+.q-gem .gem{width:11px;height:11px}
+
+/* нижняя навигация: медальоны с подписями, активный крупнее и приподнят */
+.nav{display:flex;justify-content:space-around;align-items:flex-end;margin-top:12px;padding:0 6px calc(8px + var(--safe-b));
+  background:linear-gradient(#24170d,#100905);box-shadow:0 -1px 0 var(--gold-d),0 -2px 0 rgba(0,0,0,.6),0 -10px 20px rgba(0,0,0,.4)}
+.nv{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding-top:8px;font:600 12px 'Alegreya Sans';color:#a8916b;min-height:58px}
+.nv .md{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#3a2716,#140c06);box-shadow:0 0 0 1.5px var(--gold-d)}
+.nv .ic{width:20px;height:20px}
+.nv.on{color:var(--gold-l)}
+.nv.on .md{width:56px;height:56px;margin-top:-26px;background:radial-gradient(circle at 50% 35%,#c0402a,#5e120a);
+  box-shadow:0 0 0 2px #3a0d06,0 0 0 4px var(--gold),0 6px 12px rgba(0,0,0,.6)}
+.nv.on .ic{width:30px;height:30px;background:linear-gradient(170deg,#fff6e0,var(--gold-l))}
+.badge{position:relative}
+.badge::after{content:"";position:absolute;top:-2px;right:-2px;width:10px;height:10px;border-radius:50%;background:var(--blood-l);box-shadow:0 0 0 2px #140c06}
+
+@media (max-height:700px){.logo{font-size:18px}.stats{padding-top:8px}.quest{margin-top:8px}}
+@media (prefers-reduced-motion:reduce){.card,.cta{transition:none}}
+</style>
+</head>
+<body>
+<div class="home">
+  <div class="top">
+    <div class="me"><div class="ava"><span class="lvl"><b>7</b></span></div>
+      <div style="min-width:0"><div class="me-name">uitest6021</div><div class="me-sub">Подмастерье</div></div></div>
+    <div class="grow"></div>
+    <div class="gems"><i class="gem"></i>100</div>
+    <button class="rnd" aria-label="Подарок дня"><i class="ic" style="--i:url(/img/gen/icons/stash.png)"></i><span class="dot"></span></button>
+    <button class="rnd" aria-label="Настройки"><i class="ic" style="--i:url(/img/gen/icons/hex.png)"></i></button>
+  </div>
+
+  <div class="logo">Чернокнижная<small>заварушка</small></div>
+
+  <div class="stage">
+    <button class="arrow l" aria-label="Предыдущий режим"><i></i></button>
+    <button class="arrow r" aria-label="Следующий режим"><i></i></button>
+    <div class="modes" id="modes">
+      <div class="mode"><div class="card"><div class="art" style="--art:url(/img/cards/n_fireball.webp)"></div><span class="crest"></span></div>
+        <div class="plate-wrap"><div class="plate-edge"><div class="plate"><b>Быстрая игра</b><span>3 бота · около 5 минут</span></div></div></div></div>
+      <div class="mode"><div class="card"><div class="art" style="--art:url(/img/cards/d_tavern.webp)"></div><span class="crest"></span></div>
+        <div class="plate-wrap"><div class="plate-edge"><div class="plate"><b>С друзьями</b><span>своя комната до 5 колдунов</span></div></div></div></div>
+      <div class="mode"><div class="card"><div class="art" style="--art:url(/img/cards/h_scout.webp)"></div><span class="crest"></span></div>
+        <div class="plate-wrap"><div class="plate-edge"><div class="plate"><b>Найти людей</b><span>онлайн: 12 колдунов</span></div></div></div></div>
+      <div class="mode"><div class="card"><div class="art" style="--art:url(/img/cards/d_rune.webp)"></div><span class="crest"></span></div>
+        <div class="plate-wrap"><div class="plate-edge"><div class="plate"><b>По коду</b><span>войти в комнату друга</span></div></div></div></div>
+    </div>
+    <div class="pips" id="pips"><i class="on"></i><i></i><i></i><i></i></div>
+    <button class="cta" id="cta">В бой!</button>
+  </div>
+
+  <div class="stats">
+    <div class="st"><i class="ic" style="--i:url(/img/gen/icons/draw.png)"></i><div><b>24</b><span>игр</span></div></div>
+    <div class="st"><i class="ic" style="--i:url(/img/gen/icons/coins.png)"></i><div><b>9</b><span>побед</span></div></div>
+    <div class="st"><i class="ic" style="--i:url(/img/gen/icons/kill.png)"></i><div><b>31</b><span>нокаут</span></div></div>
+  </div>
+
+  <div class="quest">
+    <i class="ic" style="--i:url(/img/gen/icons/turn.png)"></i>
+    <div class="q-t">Сыграй 3 заговора огня<div class="q-bar"><i></i></div></div>
+    <div class="q-gem"><i class="gem"></i>15</div>
+  </div>
+
+  <nav class="nav">
+    <button class="nv on"><span class="md"><i class="ic" style="--i:url(/img/gen/icons/dmg.png)"></i></span>Бой</button>
+    <button class="nv"><span class="md"><i class="ic" style="--i:url(/img/gen/icons/draw.png)"></i></span>Колода</button>
+    <button class="nv"><span class="md badge"><i class="ic" style="--i:url(/img/gen/icons/stash.png)"></i></span>Лавка</button>
+    <button class="nv"><span class="md"><i class="ic" style="--i:url(/img/gen/icons/coins.png)"></i></span>Слава</button>
+    <button class="nv"><span class="md"><i class="ic" style="--i:url(/img/gen/icons/ward.png)"></i></span>Ещё</button>
+  </nav>
+</div>
+<script src="/dev/menu-proto.js"></script>
+</body>
+</html>

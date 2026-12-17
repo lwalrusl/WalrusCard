@@ -1,0 +1,38 @@
+/* ===== Performance: loaded LAST. Rules: PERFORMANCE.md =====
+   Part 1 — for everyone: the same look, drawn cheaper.
+   Part 2 — html.lite («Экономия заряда», auto on phones): no endless decorative loops at all. */
+
+/* ---------- 1. cheaper versions of the same effects ---------- */
+
+/* Full-screen pulses used to animate a blurred inset box-shadow = repaint of the whole screen every frame.
+   Now the shadow is static and only its opacity breathes (done by the compositor, no repaint). */
+@keyframes myTurnGlow { 50% { opacity: .45; } }
+@keyframes finalPulse { 0%, 100% { opacity: .7; } 50% { opacity: 1; } }
+@keyframes finalPulseDark { 0%, 100% { opacity: .7; } 50% { opacity: 1; } }
+.game.my-turn::after, .game.v3.final::after { will-change: opacity; }
+
+/* The candle-light corners: a blend mode over the whole screen forces the browser to re-blend everything under it.
+   On the dark background plain alpha looks the same. */
+.game::before { mix-blend-mode: normal; will-change: opacity; }
+
+/* The living arena is drawn inside one big inline SVG. Its layer keeps repaints away from the cards. */
+.atmo-arena { will-change: transform; contain: layout paint; }
+.eye { animation-timing-function: steps(1, end); }
+
+/* ---------- 2. «Экономия заряда» ---------- */
+
+/* Endless loops play once and stop: highlights stay (static), the GPU can idle between moves. */
+html.lite *, html.lite *::before, html.lite *::after { animation-iteration-count: 1 !important; }
+/* …except tiny "someone is thinking" dots and loaders: they carry meaning and are a few pixels big */
+html.lite .thinking i, html.lite .seat-status .dots i, html.lite .boot-card, html.lite .boot-text { animation-iteration-count: infinite !important; }
+
+/* ambient scenery: frozen in a nice frame instead of stopping mid-move */
+html.lite .atmo *, html.lite .atmo-arena *, html.lite .game::before, html.lite .game.my-turn::after,
+html.lite .game.v3.final::after, html.lite .lantern, html.lite .lantern i { animation: none !important; }
+html.lite .eye { opacity: .6; filter: none; }
+html.lite .atmo-motes, html.lite #ambient, html.lite .atmo-rays { display: none; }
+
+/* blend modes and filters re-run on every repaint of the card under them */
+html.lite .cs-side .card .art-sign { mix-blend-mode: normal; }
+html.lite .card-art g[filter] { filter: none; }
+html.lite * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }

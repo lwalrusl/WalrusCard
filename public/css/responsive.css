@@ -1,0 +1,331 @@
+/* =====================================================================
+   Layout for every screen: PC, phone held upright, phone held sideways.
+   compact   = (max-width: 760px), (max-height: 540px)
+   portrait  = (max-width: 760px) and (orientation: portrait)
+   landscape = (orientation: landscape) and (max-height: 540px)
+   ===================================================================== */
+
+/* ---------- top bar: on PC everything stays in one row ---------- */
+.g-more, .g-info, .g-btns { display: contents; }
+.more-toggle, .btn-cap { display: none; }
+.g-top .room-chip { order: 0; }
+.g-top .round-chip { order: 1; }
+.g-top .phase-steps, .g-top .turn-banner { order: 2; }
+.g-top .g-info > :not(.room-chip) { order: 3; }
+.g-top .rage-chip { order: 4; }
+.g-top .timer { order: 5; }
+.g-top .p-strip { order: 6; }
+.g-top .grow { order: 7; }
+.g-top .g-btns > * { order: 8; }
+.g-top .more-toggle { order: 9; }
+.round-chip b { font-weight: 800; }
+.burger { display: grid; gap: 3px; width: 18px; }
+.burger i { display: block; height: 3px; border-radius: 2px; background: #ffe7a3; box-shadow: 0 1px 0 #000; transition: transform .2s, opacity .2s; }
+.g-top.more-open .burger i:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+.g-top.more-open .burger i:nth-child(2) { opacity: 0; }
+.g-top.more-open .burger i:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+/* opponents on the arena are placed from --x/--y (percent of the arena) */
+.foes { display: contents; }
+.aseat.foe { left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); }
+
+/* PC with a narrower window: hide the less important chips first */
+
+
+/* =================== top bar with the ☰ menu (phones, tablets, small PC windows) =================== */
+@media (max-width: 760px), (max-height: 540px), (max-width: 1100px) and (orientation: portrait), (max-width: 1280px) and (orientation: landscape) {
+  /* top bar: one row, extra things in the ☰ menu */
+  .game.v3 .g-top { flex-wrap: nowrap; gap: 4px; position: relative; z-index: 60; padding-bottom: 6px; min-height: 36px; }
+  .game.v3 .g-top > * { flex-shrink: 0; }
+  .g-top .round-chip { display: flex; flex-direction: column; align-items: center; line-height: 1; padding: 2px 8px; }
+  .g-top .round-chip .rc-word { font-size: 8px; text-transform: uppercase; letter-spacing: .5px; color: #e9c46a; }
+  .g-top .round-chip b { font-size: 15px; }
+  .g-top .phase-steps .ps { padding: 4px 7px; font-size: 13px; }
+  .g-top .phase-steps .ps-name { display: none; }
+  .g-top .phase-steps .ps.on .ps-name { display: inline; }
+  .g-top .rage-chip { padding: 2px 7px; font-size: 12px; }
+  .g-top .timer { position: absolute; left: 4px; right: 4px; bottom: 0; width: auto; height: 4px; border: 0; box-shadow: 0 0 0 1px rgba(0, 0, 0, .5); }
+  .g-top .timer .fuse-spark { display: none !important; }
+  .game.v3 .p-strip { display: flex; flex: 1 1 auto; flex-shrink: 1; min-width: 0; overflow-x: auto; overflow-y: visible; scrollbar-width: none; padding: 5px 8px 5px 6px; gap: 8px; }
+  .p-strip::-webkit-scrollbar { display: none; }
+  .ps-mini { flex-shrink: 0; }
+  .g-top .grow { display: none; }
+  .g-top .more-toggle { display: grid; place-items: center; width: 38px; height: 34px; padding: 0; margin-left: auto; }
+  .g-more { display: none; position: absolute; right: 0; top: calc(100% + 2px); z-index: 70; width: min(310px, 92vw); flex-direction: column; gap: 10px; padding: 12px; border-radius: 18px;
+    background: url(/img/noise.svg), linear-gradient(180deg, #5a3a22, #2b1a0e); background-size: 120px, auto;
+    border: 3px solid #1b0f05; box-shadow: inset 0 0 0 2px #a8741a, 0 16px 40px rgba(0, 0, 0, .7); transform-origin: top right; }
+  .g-top.more-open .g-more { display: flex; animation: menuIn .2s cubic-bezier(.3, 1.4, .5, 1); }
+  @keyframes menuIn { from { opacity: 0; transform: scale(.85) translateY(-6px); } }
+  .g-more .g-info { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; }
+  .g-more .g-info .chip { display: block; max-width: none; font-size: 13px; padding: 3px 10px; }
+  .g-more .g-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .g-more .g-btns .btn-icon { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; font-size: 22px; border-radius: 14px; }
+  .g-more .btn-cap { display: block; font-family: var(--title); font-size: 11px; color: #ffe7a3; }
+
+}
+
+/* =================== COMPACT (all phones) =================== */
+@media (max-width: 760px), (max-height: 540px), (max-width: 1100px) and (orientation: portrait) {
+  .game.v3 { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; gap: 4px;
+    padding: max(4px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(5px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left)); }
+  .game.v3 > .screen { min-height: 0; overflow: hidden; gap: 5px; }
+  .screen .hint-line { font-size: 12px; line-height: 1.25; padding: 3px 12px; border-radius: 14px; }
+  .screen .hint-line .income-note { display: none; }
+
+  /* my corner: small and to the point */
+  .hud { padding: 4px 8px; gap: 8px; border-radius: 16px; min-width: 0; }
+  .hud .portrait .avatar { --s: 40px !important; }
+  .hud .hp-gem { transform: scale(.8); right: -8px; bottom: -8px; }
+  .hud .hud-col { min-width: 0; flex: 1; }
+  .hud .opp-name { font-size: 13px; }
+  .hud .badges { display: none; }
+  .hud .me-piles { display: none; }
+  .hud .hp { height: 18px; }
+  .hud .hp span { font-size: 12px; line-height: 14px; }
+  .hud .purse { flex-direction: row; gap: 3px; min-width: 0; padding: 2px 10px; border-radius: 14px; }
+  .hud .purse .coin-ico { font-size: 18px; }
+  .hud .purse .coin-val { font-size: 26px; }
+  .hud .purse small { display: none; }
+
+  /* arena: opponents enter without the PC fly-in path */
+  .arena-screen.entering .aseat.foe { animation-name: foeInC; }
+  @keyframes foeInC { from { opacity: 0; scale: .5; } }
+  .arena-emotes .emote-btn { font-size: 18px; padding: 2px 5px; }
+  /* the book opens simply */
+  .play-screen.entering .book { animation: none; }
+  .play-screen.entering .book-page.left { animation: none; }
+
+  .modal { max-height: calc(100dvh - 24px); padding: 16px; border-radius: 20px; }
+  #tooltip { display: none !important; }
+}
+
+/* =================== PORTRAIT phone =================== */
+@media (max-width: 1100px) and (orientation: portrait) {
+  /* shop */
+  .shop-screen { --sw: min(27.5vw, 180px); padding-bottom: 0; }
+  .cart-zone { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; align-items: flex-start; margin-top: 0; padding: calc(var(--sw) * .25) 0 6px; perspective: none; }
+  .cart-wrap { flex-direction: column; align-items: stretch; width: 100%; padding-bottom: 0; }
+  .cart { padding: calc(var(--sw) * .44) 4px 0; }
+  .awning { left: 0; right: 0; border-radius: 12px 12px 0 0; }
+  .awning-sign { font-size: 15px; padding: 3px 14px; top: -14px; }
+  .cart-post, .wheel, .cart-shaft, .crate-box { display: none; }
+  .cart-shelf { flex-wrap: wrap; justify-content: center; gap: 16px 6px; padding: 16px 4px 12px; border-radius: 0; background: url(/img/wood.svg), linear-gradient(180deg, rgba(60, 34, 14, .92), rgba(40, 22, 8, .92)); background-size: 300px 150px, auto; box-shadow: inset 0 0 0 2px #2b1a0e; }
+  .cart-board { flex-wrap: wrap; justify-content: center; gap: 6px; padding: 6px; }
+  .board-text { order: 3; width: 100%; font-size: 11px; }
+  .cart-board .shop-btn { flex: 1; font-size: 13px; padding: 6px 8px; }
+  .cart-crate { flex-direction: row; justify-content: center; align-items: center; gap: 10px; margin: 12px 0 0; }
+  .cart-crate .crate-label { order: 2; max-width: 90px; font-size: 13px; }
+  .cart-crate .shop-card { --w: calc(var(--sw) * .9); }
+  .scr-bottom { flex-direction: row; align-items: stretch; gap: 6px; }
+  .shop-screen .scr-bottom .hud { flex: 1; }
+  .shop-screen .btn-leave { position: static; width: auto; flex: 0 0 38%; font-size: 15px; padding: 8px 10px; line-height: 1.1; box-shadow: 0 6px 16px rgba(0, 0, 0, .5); }
+
+  /* book: hand on top, chosen spells as a strip below */
+  .book-zone { flex: 1; min-height: 0; align-items: stretch; perspective: none; }
+  .book-wrap { width: 100%; min-height: 0; gap: 6px; }
+  .book { flex: 1; min-height: 0; height: auto; grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) clamp(154px, 20dvh, 166px); padding: 6px; gap: 6px; }
+  .book::before, .book::after { display: none; }
+  .book-page.left { grid-row: 1; grid-column: 1; min-height: 0; border-radius: 10px; }
+  .book-page.right { grid-row: 2; grid-column: 1; min-height: 0; border-radius: 10px; padding: 6px 8px; }
+  .book-spine { display: none; }
+  .page-face { padding: 8px 8px; }
+  .page-title { font-size: 15px; margin-bottom: 2px; padding-bottom: 2px; }
+  .page-title small { display: none; }
+  .book-hand { gap: 12px 6px; padding: 10px 2px 14px; align-content: flex-start; }
+  .book-hand .card { --book-card-w: min(28vw, 132px); }
+  .book-chosen { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; justify-content: flex-start; align-content: center; gap: 6px; padding: 8px 4px 16px; min-height: 0; }
+  .book-chosen .card { --book-card-w: 66px; flex-shrink: 0; }
+  .book-chosen .page-empty { font-size: 14px; margin: 6px auto; }
+  .book-chosen .aim-tag { font-size: 9px; padding: 0 5px 0 2px; }
+  .book-chosen .aim-tag span { display: none; }
+  .book-actions { width: 100%; gap: 6px; }
+  .book-actions .btn { flex: 1; font-size: 15px; padding: 10px 8px; }
+  .play-screen .scr-bottom { position: static; }
+  .scr-bottom > .hud { flex: 1; }
+
+  /* arena: opponents in a row on top, the pile in the middle, me at the bottom */
+  .arena-stage { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+  .arena-rune { width: 92vw; top: 55%; }
+  .foes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .foes.n1 { grid-template-columns: minmax(0, 200px); justify-content: center; }
+  .foes.n2, .foes.n4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .aseat.foe { position: relative; left: auto; top: auto; transform: none; scale: 1; width: auto; min-width: 0; gap: 2px; }
+  .aseat.foe .foe-figure .avatar { --s: 44px !important; font-size: 28px; }
+  .aseat.foe .foe-shadow { display: none; }
+  .aseat.foe .hp-gem { transform: scale(.8); right: -9px; bottom: -9px; }
+  .aseat.foe .seat-plate { padding: 2px 6px 4px; margin-top: 0; width: 100%; box-sizing: border-box; }
+  .aseat.foe .opp-name { font-size: 12px; }
+  .arena-screen .armor-gem { transform: scale(.8); left: -7px; bottom: -9px; }
+  .aseat.foe .badges, .aseat.foe .perms-mini, .aseat .seat-left { display: none; }
+  .aseat.foe .seat-status { font-size: 10px; padding: 0 6px; }
+  .arena-stage .ct-center { position: relative; left: auto; top: auto; transform: none; flex: 1; min-height: 0; display: grid; place-items: center; }
+  .cpile { --pw: min(34vw, 23vh, 150px); }
+  .pile-owner { font-size: 12px; }
+  .me-seat { position: relative; left: auto; bottom: auto; transform: none; align-self: stretch; justify-content: center; flex-wrap: wrap; gap: 6px 10px; padding: 5px 10px; }
+  .me-seat .portrait .avatar { --s: 42px !important; }
+  .me-seat .badges { display: none; }
+  .arena-emotes { position: static; display: flex; justify-content: center; }
+  .arena-emotes .emotes { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; }
+  .circle-hint { display: none; }
+}
+
+/* =================== LANDSCAPE phone =================== */
+@media (orientation: landscape) and (max-height: 540px) {
+  .game.v3 { gap: 3px; }
+  .game.v3 .g-top { min-height: 32px; padding-bottom: 5px; }
+  .game.v3 .g-top .ps-mini .avatar { --s: 26px !important; }
+  .screen .hint-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 92%; font-size: 11px; padding: 2px 12px; }
+
+  /* shop: the cart on the left, my purse and the leave button on the right */
+  .shop-screen { --sw: min(calc((100vw - 190px) / 7.6), calc((100dvh - 120px) / 2.25)); display: grid; grid-template-columns: minmax(0, 1fr) 132px; grid-template-rows: auto minmax(0, 1fr); padding-bottom: 0; column-gap: 8px; }
+  .shop-screen > .hint-line { grid-column: 1 / -1; }
+  .shop-screen .cart-zone { grid-column: 1; grid-row: 2; align-items: flex-end; margin-top: 0; padding: 0; }
+  .cart-wrap { flex-direction: row; align-items: flex-end; padding-bottom: calc(var(--sw) * .5); }
+  .cart-shelf { flex-wrap: nowrap; gap: 5px; padding: calc(var(--sw) * .1) 6px calc(var(--sw) * .08); }
+  .cart-crate { flex-direction: column; margin: 0 0 0 calc(var(--sw) * -.05); }
+  .crate-box { display: block; }
+  .cart-shaft { display: none; }
+  .wheel.w1 { left: calc(var(--sw) * .5); } .wheel.w2 { right: calc(var(--sw) * 1.6); }
+  .awning-sign { font-size: 12px; padding: 2px 12px; top: -12px; }
+  .cart-board { flex-wrap: nowrap; padding: 4px 8px; }
+  .cart-board .shop-btn { font-size: 12px; padding: 3px 8px; white-space: nowrap; }
+  .board-text { font-size: 10px; order: 0; width: auto; }
+  .crate-label { font-size: 11px; }
+  .shop-screen .scr-bottom { grid-column: 2; grid-row: 2; flex-direction: column; align-items: stretch; justify-content: flex-end; gap: 6px; }
+  .shop-screen .btn-leave { position: static; width: auto; font-size: 14px; padding: 10px 8px; line-height: 1.1; }
+  .scr-bottom .hud { flex-direction: column; align-items: stretch; gap: 4px; padding: 6px; }
+  .scr-bottom .hud .portrait { display: none; }
+  .scr-bottom .hud .opp-name { display: none; }
+  .scr-bottom .hud .purse { justify-content: center; }
+
+  /* book: two pages, buttons on the right */
+  .book-zone { flex: 1; min-height: 0; align-items: stretch; }
+  .book-wrap { flex-direction: row; align-items: stretch; width: 100%; min-height: 0; gap: 8px; }
+  .book { flex: 1; min-width: 0; height: auto; padding: 8px; }
+  .book::before, .book::after { display: none; }
+  .page-face, .book-page.right { padding: 6px 8px; }
+  .page-title { font-size: 14px; margin-bottom: 2px; padding-bottom: 2px; }
+  .page-title small { display: none; }
+  .book-hand { gap: 10px 6px; padding: 8px 2px 12px; align-content: flex-start; }
+  .book-hand .card { --book-card-w: min(calc((50vw - 120px) / 3.3), calc((100dvh - 160px) / 3.1)); }
+  .book-chosen { gap: 10px 5px; padding: 8px 2px 14px; align-content: flex-start; }
+  .book-chosen .card { --book-card-w: min(calc((50vw - 120px) / 4.3), calc((100dvh - 150px) / 2.9)); }
+  .book-chosen .aim-tag span { display: none; }
+  .book-actions { flex-direction: column; justify-content: flex-end; width: 120px; gap: 6px; }
+  .book-actions .btn { font-size: 14px; padding: 12px 6px; }
+  .play-screen .scr-bottom { display: none; }
+
+  /* arena: opponents along the far side, pile in the middle, me in the corner */
+  .arena-stage { min-height: 0; flex: 1; }
+  .aseat.foe { top: calc((var(--y) - 14) * .8% + 2%); transform: translate(-50%, 0); width: 128px; gap: 1px; }
+  .aseat.foe .foe-figure .avatar { --s: 36px !important; font-size: 24px; }
+  .aseat.foe .foe-shadow { display: none; }
+  .aseat.foe .hp-gem { transform: scale(.75); right: -9px; bottom: -9px; }
+  .aseat.foe .seat-plate { padding: 1px 6px 3px; margin-top: 0; }
+  .aseat.foe .opp-name { font-size: 11px; }
+  .arena-screen .armor-gem { transform: scale(.75); left: -7px; bottom: -9px; }
+  .aseat.foe .badges, .aseat.foe .perms-mini, .aseat .seat-left { display: none; }
+  .aseat.foe .seat-status { font-size: 10px; padding: 0 6px; }
+  .race-chip { font-size: 10px; }
+  .arena-stage .ct-center { top: 62%; }
+  .cpile { --pw: min(21vh, 110px); }
+  .cpile-count { top: -20px; }
+  .arena-rune { width: 60vh; top: 64%; }
+  .me-seat { left: 4px; bottom: 2px; transform: none; padding: 3px 8px; gap: 6px; max-width: 34%; flex-wrap: wrap; }
+  .me-seat .portrait .avatar { --s: 34px !important; }
+  .me-seat .hud-col { display: none; }
+  .me-seat .opp-name, .me-seat .badges { display: none; }
+  .me-seat .next-coins { font-size: 11px; }
+  .arena-emotes { right: 4px; bottom: 2px; }
+  .arena-emotes .emotes { display: grid; grid-template-columns: repeat(5, auto); padding: 2px; }
+  .arena-emotes .emote-btn { font-size: 15px; padding: 1px 3px; }
+  .circle-hint { display: none; }
+  .arena-screen .pile-empty { font-size: 15px; }
+  .arena-screen .pile-empty span { font-size: 12px; }
+}
+
+/* overflowing flex content must never be cut off at the top */
+@media (min-width: 761px) and (min-height: 541px) and (orientation: landscape) { .book-hand, .book-chosen { align-content: safe center; } }
+@media (orientation: landscape) and (max-height: 540px) {
+  .g-more { width: min(420px, 70vw); max-height: calc(100dvh - 50px); overflow: auto; }
+  .g-more .g-btns { grid-template-columns: repeat(4, 1fr); }
+  .g-more .g-btns .btn-icon { padding: 6px 4px; font-size: 19px; }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .picker .pk-row { flex-direction: column; gap: 4px; }
+  .picker .pk-arrow { rotate: 90deg; font-size: 26px; }
+  .picker .pk-card .card { --w: 112px; }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .picker .pk-card .card { --w: 100px; }
+  .picker .pk-target { width: 120px; padding: 6px; }
+  .picker .pk-target .avatar { --s: 44px !important; }
+  .modal.picker-modal { max-width: 96vw; }
+}
+
+/* =================== home screen on phones =================== */
+@media (max-width: 760px) {
+  .topbar { gap: 6px; padding: max(6px, env(safe-area-inset-top)) 8px 6px; flex-wrap: nowrap; }
+  .topbar .logo.small { display: none; }
+  .topbar .grow { display: none; }
+  .topbar .gems { padding: 4px 9px; font-size: 14px; }
+  .topbar .me-chip { flex: 1; min-width: 0; padding-right: 8px; }
+  .topbar .me-chip b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .topbar .btn-icon { padding: 5px 7px; font-size: 16px; flex-shrink: 0; }
+  .tabs { padding: 8px 8px 0; scroll-snap-type: x proximity; scrollbar-width: none; -webkit-mask: linear-gradient(90deg, #000 85%, transparent); mask: linear-gradient(90deg, #000 85%, transparent); }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { scroll-snap-align: start; font-size: 14px; padding: 8px 11px; }
+  .home-body { padding: 0 8px 20px; }
+  .play-grid { gap: 10px; padding-top: 10px; }
+  /* the big "play" buttons come first, the profile becomes one compact row */
+  .play-grid > .battle-panel { order: -2; }
+  .hero-panel { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto auto; align-items: center; justify-items: start; text-align: left; column-gap: 12px; row-gap: 4px; padding: 12px; }
+  .hero-panel > div:first-child { grid-row: 1 / span 3; }
+  .hero-panel > div:first-child .avatar { --s: 64px !important; }
+  .hero-panel h2 { margin: 0; font-size: 18px; padding: 2px 16px; }
+  .hero-panel .stats-row { gap: 14px; }
+  .hero-panel > .btn, .hero-panel > small { grid-column: 1 / -1; justify-self: stretch; }
+  .battle-panel .btn-big { width: 100%; }
+}
+/* PC: two rows of spells fit on the left page without scrolling */
+@media (min-width: 761px) and (min-height: 541px) and (orientation: landscape) {
+  .book-hand .card { --book-card-w: clamp(84px, min(min(97vw, 1400px) / 7.2, 16.5vh), 172px); }
+  .book-wrap { width: min(1400px, 97vw); }
+  .book-chosen .card { --book-card-w: clamp(76px, min(8.4vw, 15vh), 150px); }
+}
+/* notifications on phones: small, near the top, never covering the buttons */
+@media (max-width: 760px), (max-height: 540px) {
+  #toasts { bottom: auto; top: calc(48px + env(safe-area-inset-top)); width: max-content; max-width: 86vw; }
+  .toast { font-size: 13px; padding: 6px 12px; border-radius: 12px; text-align: center; }
+}
+/* narrow phones: the phase shows only icons, players' faces get smaller so 5 fit */
+@media (max-width: 440px) {
+  .g-top .phase-steps .ps.on .ps-name { display: none; }
+  .g-top .phase-steps .ps { padding: 4px 6px; }
+  .game.v3 .p-strip { gap: 6px; padding: 4px 6px; }
+  .game.v3 .g-top .ps-mini .avatar { --s: 26px !important; }
+  .g-top .round-chip { padding: 2px 6px; }
+}
+/* big monitors: use the space */
+@media (min-width: 1600px) and (min-height: 950px) {
+  .shop-screen { --sw: min(10.2vw, 20vh, 215px); }
+  .game.v3 .g-top { zoom: 1.12; }
+  .hud { zoom: 1.1; }
+  .cpile { --pw: min(10vw, 21vh, 190px); }
+}
+/* from round 3 the player knows the drill: on phones the hint shrinks to one line (tap to read it all) */
+@media (max-width: 760px), (max-height: 540px), (max-width: 1100px) and (orientation: portrait) {
+  .game.r-late .screen > .hint-line:not(.open) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 96%; }
+}
+
+/* =================== Shop: Wild magic on the shelf (portrait) =================== */
+.wild-inline { display: none; }
+@media (max-width: 1100px) and (orientation: portrait) {
+  /* the crate below the cart made a third row and a vertical scroll — put the card on the shelf instead */
+  .shop-screen .cart-wrap > .cart-crate { display: none; }
+  .wild-inline { display: flex; flex-direction: column; align-items: center; position: relative; }
+  .wild-tag { position: absolute; top: -13px; left: 50%; translate: -50% 0; z-index: 3; white-space: nowrap; font-family: var(--title); font-size: 10px; color: #fff; text-shadow: var(--outline);
+    background: linear-gradient(180deg, #7c3aed, #4c1d95); border: 2px solid #2b1a0e; border-radius: 999px; padding: 0 7px; line-height: 16px; }
+  /* card size: the bigger of "3 per row, 3 rows" and "4 per row, 2 rows", each capped by the height left for the cart */
+  .shop-screen { --sw: max(min(27.5vw, 180px, calc((100dvh - 390px) / 4.7)), min(calc((100vw - 60px) / 4), 180px, calc((100dvh - 370px) / 3.28))); }
+}

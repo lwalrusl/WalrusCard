@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Чернокнижная Заварушка</title>
+  <script src="/walrusgames-intro.js"></script>
+  <link rel="icon" href="/img/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#0d0a08">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="/img/icon.svg">
+  <link rel="stylesheet" href="/css/fonts.css"> <!-- own copies: tools/fonts/fetch-fonts.mjs -->
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+  <link rel="stylesheet" href="/css/polish.css">
+  <link rel="stylesheet" href="/css/theme.css" id="theme-css">
+  <script src="/js/theme-boot.js"></script>
+  <link rel="stylesheet" href="/css/mobile.css">
+  <link rel="stylesheet" href="/css/v4.css">
+  <link rel="stylesheet" href="/css/styles-v5.css">
+  <link rel="stylesheet" href="/css/gen-art.css">
+  <link rel="stylesheet" href="/css/arena.css">
+  <link rel="stylesheet" href="/css/perf.css">
+  <!-- every module main.js imports: fetched in parallel instead of a chain (tools/perf-check.mjs --fix) -->
+  <link rel="modulepreload" href="/js/util.js">
+  <link rel="modulepreload" href="/js/api.js">
+  <link rel="modulepreload" href="/shared/cards.js">
+  <link rel="modulepreload" href="/shared/cosmetics.js">
+  <link rel="modulepreload" href="/js/scenes.js">
+  <link rel="modulepreload" href="/js/grim.js">
+  <link rel="modulepreload" href="/js/chars.js">
+  <link rel="modulepreload" href="/shared/avatar.js">
+  <link rel="modulepreload" href="/js/art-manifest.js">
+  <link rel="modulepreload" href="/js/glyphs.js">
+  <link rel="modulepreload" href="/js/art.js">
+  <link rel="modulepreload" href="/shared/text.js">
+  <link rel="modulepreload" href="/shared/families.js">
+  <link rel="modulepreload" href="/js/cardview.js">
+  <link rel="modulepreload" href="/js/tilt.js">
+  <link rel="modulepreload" href="/js/theme.js">
+  <link rel="modulepreload" href="/js/tooltip.js">
+  <link rel="modulepreload" href="/js/lore.js">
+  <link rel="modulepreload" href="/js/looks.js">
+  <link rel="modulepreload" href="/js/perf.js">
+  <link rel="modulepreload" href="/js/fx.js">
+  <link rel="modulepreload" href="/js/sound.js">
+  <link rel="modulepreload" href="/shared/heroes.js">
+  <link rel="modulepreload" href="/js/tutorial.js">
+  <link rel="modulepreload" href="/js/menu.js">
+  <link rel="modulepreload" href="/js/touchcards.js">
+  <link rel="modulepreload" href="/js/game.js">
+  <link rel="modulepreload" href="/js/collection.js">
+  <link rel="modulepreload" href="/js/rules.js">
+  <link rel="modulepreload" href="/js/changelog.js">
+</head>
+<body>
+  <walrusgames-intro></walrusgames-intro>
+  <div id="app"><div class="boot"><div class="boot-card"><div class="card-back back1" style="--c1:#312e81;--c2:#6366f1;--c3:#fbbf24"><div class="cb-inner"><span><i class="gsvg gmask" style="--m:url('/img/gen/icons/last.png')" aria-hidden="true"></i></span></div></div></div><div class="logo"><span>Чернокнижная</span><span>Заварушка</span></div><div class="boot-text">Вспоминаем рецепты..</div></div></div>
+  <div id="toasts"></div>
+  <div id="modal-root"></div>
+  <div id="tooltip" class="hidden"></div>
+  <script src="/socket.io/socket.io.min.js"></script>
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+/* =====================================================================
+   Разгрузка интерфейса на телефоне (итерация 10).
+   Правило: на маленьком экране остаётся только то, что нужно для хода.
+   Украшения и дубли прячутся, подсказки сворачиваются в одну строку.
+   ===================================================================== */
+
+/* the emote toggle exists only where the bar is folded */
+.emo-toggle { display: none; }
+
+@media (max-width: 760px), (max-height: 540px), (max-width: 1100px) and (orientation: portrait) {
+  /* hint: always one line, tap to read it all */
+  .game .screen > .hint-line:not(.open) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 96%; }
+  .game .screen > .hint-line { font-size: 13px; padding: 3px 12px; cursor: pointer; }
+  .game .screen > .hint-line.open { white-space: normal; }
+
+  /* emotes: one button, the bar opens above it */
+  .arena-emotes { position: absolute !important; right: 4px; bottom: 4px; z-index: 6; display: block !important; }
+  .arena-emotes .emo-toggle { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; font-size: 20px; border-radius: 50%; }
+  .arena-emotes > .emotes { display: none; }
+  .arena-emotes.open > .emotes { display: grid !important; grid-template-columns: repeat(4, 40px); gap: 4px; position: absolute; right: 0; bottom: calc(100% + 6px); padding: 6px; max-width: none; overflow: visible; }
+  .arena-emotes.open .emote-btn { font-size: 20px; padding: 4px 0; }
+  .arena-emotes .phrases { right: 0; bottom: calc(100% + 6px); }
+}
+
+/* =================== portrait phone =================== */
+@media (max-width: 1100px) and (orientation: portrait) {
+  /* shop: no merchant figure and no small print — the cards get the room */
+  .shop-screen .merchant, .shop-screen .board-text, .lanterns, .lantern { display: none !important; }
+  .cart-board { padding: 5px; }
+  .cart-board .shop-btn { font-size: 13px; padding: 7px 6px; }
+  .cart-zone { padding-top: 14px; }
+  .awning { height: calc(var(--sw) * .16); }
+  .awning::after { bottom: calc(var(--sw) * -.07); height: calc(var(--sw) * .08); }
+  .awning-sign { font-size: 13px; padding: 1px 12px; top: -13px; }
+  .cart { padding-top: calc(var(--sw) * .2); }
+  .cart-shelf { padding: 18px 2px 12px; gap: 16px 5px; }
+  /* card size: the bigger of "3 per row, 3 rows" and "4 per row, 2 rows"; the chrome around the cart is now ~210 px */
+  .shop-screen { --sw: max(min(calc((100vw - 34px) / 3.08), 180px, calc((100dvh - 292px) / 4.26)), min(calc((100vw - 56px) / 4), 180px, calc((100dvh - 265px) / 2.84))); }
+
+  /* book: bigger spells, the page has room for them */
+  .book-hand .card { --book-card-w: min(calc((100vw - 64px) / 3.1), 150px); }
+  /* the book screen: my plate at the bottom only repeated my health (it is in the top strip) */
+  .play-screen .scr-bottom { display: none; }
+  .book-hand { gap: 12px 5px; }
+
+  /* arena: me at the bottom in one compact row; the emote button sits at its right end */
+  .me-seat { padding-right: 56px; flex-wrap: nowrap; }
+  .me-seat .hud-col { min-width: 0; }
+  .me-seat .next-coins { white-space: nowrap; font-size: 12px; }
+  .arena-emotes { bottom: 10px; right: 10px; }
+}
+
+/* collection on phones: the race filter is one scrollable strip instead of four rows of chips */
+@media (max-width: 760px) {
+  .filters { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; gap: 6px !important; padding-bottom: 2px; -webkit-mask: linear-gradient(90deg, #000 88%, transparent); mask: linear-gradient(90deg, #000 88%, transparent); }
+  .filters::-webkit-scrollbar { display: none; }
+  .race-filter { flex-shrink: 0; white-space: nowrap; font-size: 13px !important; padding: 5px 9px !important; }
+}
+
+/* =================== room (lobby) on phones: seats are a compact list =================== */
+@media (max-width: 760px) {
+  .lobby-body { padding: 8px; gap: 10px; }
+  .lobby-main { gap: 10px; padding: 12px; }
+  .lobby-main > .row.between { flex-wrap: nowrap; gap: 8px; align-items: flex-start; }
+  .lobby-main > .row.between h2 { flex: 1; min-width: 0; font-size: 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .lobby-main > .row.between h2 .btn { margin-left: 0 !important; font-size: 13px; }
+  .lobby-main > .row.between > .btn { flex-shrink: 0; font-size: 14px; padding: 6px 10px; }
+  .lobby-main > p.muted { display: none; }
+  .seats { grid-template-columns: 1fr; gap: 6px; }
+  .seat { min-height: 0; display: grid; grid-template-columns: auto 1fr auto; grid-auto-flow: row dense; align-items: center; justify-items: start; text-align: left; column-gap: 10px; row-gap: 2px; padding: 8px 10px; }
+  .seat > div:has(> .avatar) { grid-row: 1 / span 3; }
+  .seat .avatar { --s: 44px !important; }
+  .seat .seat-hero { display: none; }
+  .seat b { grid-column: 2; font-size: 16px; }
+  .seat > small, .seat .hero-tag, .seat .hero-desc { grid-column: 2; }
+  .seat .hero-desc { display: none; }
+  .seat .hero-pick-btn { grid-column: 3; grid-row: 1 / span 3; font-size: 12px; padding: 6px 8px; max-width: 130px; white-space: normal; line-height: 1.1; }
+  .seat .btn-danger { grid-column: 3; grid-row: 1 / span 3; }
+  .seat.empty { display: flex; flex-direction: row; justify-content: space-between; padding: 8px 10px; }
+  .seat.empty.extra { display: none; }
+  .seat.empty .seat-plus { display: none; }
+  .seat.empty .free-full { display: none; }
+  .seat.empty .free-short { display: inline; font-size: 14px; color: #3a2e22; font-weight: 700; }
+  .setting:has(input[type=checkbox]) { flex-direction: row; align-items: center; gap: 8px; grid-column: 1 / -1; }
+  .settings-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .setting select { min-width: 0; width: 100%; }
+  .heroes-help { font-size: 14px; }
+  .chat-log { min-height: 120px; max-height: 30vh; }
+}
+
+/* hero picker on phones: two columns, short portraits — all six heroes on about one screen */
+@media (max-width: 760px) {
+  .hero-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .hero-card { padding: 6px; }
+  .hero-art { height: 84px; }
+  .hero-card b { font-size: 14px; line-height: 1.1; }
+  .hero-desc { font-size: 11px; }
+}
+
+/* pickers on phones: smaller cards three in a row, the buttons stay at the bottom of the window */
+@media (max-width: 760px) {
+  .destroy-modal .cards-row { gap: 10px 6px; justify-content: center; }
+  .destroy-modal .card.small { --w: min(27vw, 108px); }
+  .destroy-modal h3 { font-size: 18px; }
+  .destroy-modal > p.muted { font-size: 13px; margin: 2px 0; }
+  .picker .pk-actions { position: sticky; bottom: -16px; z-index: 5; padding: 10px 0; margin: 0 -16px -16px; background: linear-gradient(180deg, transparent, rgba(185, 164, 125, .95) 30%); }
+}
+
+/* results on phones: the buttons wrap instead of running off the edge */
+@media (max-width: 760px) {
+  .results > .row:last-child, .results .res-actions { flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .results .btn-big { width: 100%; }
+  .titles { gap: 6px; }
+  .title-chip { font-size: 12px; padding: 4px 8px; }
+}
+
+/* rules on phones: the four steps are short rows with the seal beside the heading */
+@media (max-width: 760px) {
+  .rule-step { padding: 10px 12px; display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; }
+  .rule-step .rs-n { width: 28px; height: 28px; font-size: 14px; }
+  .rule-step h4 { margin: 0; font-size: 17px; }
+  .rule-step p { grid-column: 1 / -1; margin-top: 6px; font-size: 14px; line-height: 1.35; }
+  .rules-grid { gap: 8px; }
+}
+
+/* arena on phones with 3–4 opponents: smaller faces; with four, each foe is one compact row (face left, name and health right) */
+@media (max-width: 1100px) and (orientation: portrait) {
+  .foes.n3 .aseat.foe .foe-figure .avatar { --s: 36px !important; font-size: 22px; }
+  .foes.n4 { gap: 4px 6px; }
+  .foes.n4 .aseat.foe { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 5px; row-gap: 2px; align-items: center; }
+  .foes.n4 .aseat.foe .foe-figure { grid-row: 1 / span 2; }
+  .foes.n4 .aseat.foe .foe-figure .avatar { --s: 36px !important; font-size: 22px; }
+  .foes.n4 .aseat.foe .hp-gem { right: -5px; }
+  .foes.n4 .aseat.foe > :not(.foe-figure) { grid-column: 2; min-width: 0; }
+  .foes.n4 .aseat.foe .seat-plate { padding: 2px 6px 3px; }
+  .foes.n4 .aseat.foe .opp-name { font-size: 12px; }
+  .foes.n4 .aseat.foe .seat-status { font-size: 9px; padding: 0 5px; justify-self: start; }
+  .foes.n4 .aseat.foe .race-chips { flex-wrap: nowrap; overflow: hidden; }
+}
+
+/* small cards on phones: the race plate shows only its sign (the word was 5 px tall and unreadable) */
+@media (max-width: 760px), (max-height: 540px) {
+  .shop-card .ct-name, .spell-card .ct-name, .book-chosen .ct-name, .market-card .ct-name, .coll-item .ct-name, .destroy-opt .ct-name, .pk-card .ct-name { display: none; }
+  .shop-card .card-type, .spell-card .card-type, .book-chosen .card-type, .market-card .card-type, .coll-item .card-type, .destroy-opt .card-type, .pk-card .card-type { font-size: calc(var(--w) * .09); padding: 0 calc(var(--w) * .05); line-height: 1.2; }
+}
+@media (max-width: 760px) {
+  .ach { padding: 7px 10px; gap: 10px; }
+  .ach-ico { font-size: 24px; }
+}
+
+/* statistics on phones: three narrow columns that never run past the edge */
+@media (max-width: 760px) {
+  .stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .stat-tile { padding: 6px 4px; min-width: 0; }
+  .stat-tile .st-ico { font-size: 16px; }
+  .stat-tile b { font-size: 20px; }
+  .stat-tile span { font-size: 11px; line-height: 1.15; overflow-wrap: anywhere; }
+  .home-body .panel { min-width: 0; overflow-x: hidden; }
+  .history-log, .table { font-size: 13px; }
+}
+/* history on phones: the long list of participants is hidden (tap a row to see the whole game) */
+@media (max-width: 760px) {
+  .hist-table th:nth-child(5), .hist-table td:nth-child(5) { display: none; }
+  .hist-table th, .hist-table td { padding: 6px 4px; }
+}
+
+/* home: the tab strip and the body are items of a flex column with auto side margins, which made them as wide
+   as their content — on phones the tab strip stretched the page to ~830 px and everything slid off the right edge */
+.screen.home > .tabs, .screen.home > .home-body, .screen.lobby > .lobby-body { width: 100%; min-width: 0; box-sizing: border-box; }
+/* avatar builder on phones: the preview and its buttons in one row */
+@media (max-width: 760px) {
+  .avatar-builder { padding: 10px; gap: 10px; }
+  .ab-left { flex-direction: row; flex-wrap: wrap; justify-content: center; width: 100%; }
+  .ab-left .avatar { --s: 84px !important; }
+  .ab-right { min-width: 0; }
+  .theme-pick .btn { flex: 1; }
+}
+
+/* a game, not a feed: pulling the page down must never reload it (it broke dragging cards down on phones) */
+html, body { overscroll-behavior-y: none; }

@@ -1,0 +1,23 @@
+// Scenario: a single human starts a quick game vs bots and leaves -> game is closed as abandoned.
+import { io } from 'socket.io-client';
+const BASE = process.argv[2] || 'http://localhost:3000';
+const rnd = Math.random().toString(36).slice(2, 6);
+const post = async (p, b, t) => { const r = await fetch(BASE + '/api' + p, { method: b ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: 'Bearer ' + t } : {}) }, body: b ? JSON.stringify(b) : undefined }); return r.json(); };
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const A = await post('/register', { name: 'Ушёл' + rnd, password: 'pw123' });
+const s = io(BASE, { auth: { token: A.token }, transports: ['websocket'] });
+let game = null, room = null;
+s.on('game', (g) => (game = g)); s.on('room', (r) => (room = r));
+await wait(300);
+s.emit('room:quick', { bots: 2 });
+for (let i = 0; i < 50 && !game; i++) await wait(100);
+if (!game) throw new Error('no game');
+const code = room.code;
+s.emit('room:leave');
+await wait(800);
+const me = await post('/me', null, A.token);
+console.log('activeRoom after leave:', me.activeRoom, '(expected null), room was', code);
+s.close();
+if (me.activeRoom) process.exit(1);
+console.log('ABANDON OK');
+process.exit(0);
