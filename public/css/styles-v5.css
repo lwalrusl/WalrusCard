@@ -238,7 +238,10 @@ html:not([data-theme="kids"]) .is-line .card:has(.ic-dense) .card-art { height: 
 .shop-sigil { flex: none; display: inline-flex; width: 21px; height: 21px; }
 .shop-sigil svg { width: 100%; height: 100%; }
 .shop-refresh-cost { font: 800 14px/1 var(--sans, sans-serif); font-variant-numeric: tabular-nums; }
-.shop-v5 .shop-card.affordable, .shop-v5 .shop-card.is-legend.too-expensive { box-shadow: 0 6px 12px #0009; }
+html .shop-v5 .stall .shop-card { box-shadow: none; border-width: 0; }
+html:not([data-theme="kids"]) .cs-side .shop-v5 .stall .shop-card::after {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--race) 55%, #a8874d);
+}
 .shop-v5 .shop-card.affordable:not(.flip-in) { animation: none; }
 /* phones (portrait): goods wrap three to a row, the special ones join the flow */
 @media (max-width: 760px) and (orientation: portrait), (max-width: 560px) {
@@ -1128,7 +1131,7 @@ html .shop-v5 .price-plate.ok:hover { filter: none; }
   outline: 2px solid #f1d098; outline-offset: 2px;
 }
 html:not([data-theme="kids"]) .shop-v5 .btn-leave, html:not([data-theme="kids"]) .shop-v5 .btn-leave:hover:not(:disabled) {
-  background: #6a3327; color: #ffe4b9; box-shadow: none !important; border-radius: 5px;
+  background: #6a3327; color: #ffe4b9; box-shadow: none !important; border-radius: 999px;
 }
 html:not([data-theme="kids"]) .shop-v5 .btn-leave:hover:not(:disabled) { background: #7e4030; }
 
@@ -1138,6 +1141,13 @@ html .game.v3 .prep-hud {
   text-shadow: 0 2px 5px #000, 0 0 3px #000;
 }
 .prep-hud .shop-hud-main { min-width: 0; }
+.game.v3 .prep-hud .prep-avatar {
+  display: grid; place-items: center; flex: none; padding: 2px; min-width: 40px; min-height: 40px;
+  color: inherit; background: none; border: 0; border-radius: 50%; cursor: pointer;
+}
+.prep-hud .prep-avatar:focus-visible { outline: 1px solid #ebc78e; outline-offset: 2px; }
+.prep-hud .shop-stat.prep-effect { color: #d3b3e8; }
+.prep-hud .shop-stat.prep-effect b:empty { display: none; }
 .prep-hud .shop-stats { display: flex; align-items: center; gap: clamp(4px, .7vw, 12px); }
 .prep-hud .shop-stat { display: inline-flex; align-items: center; gap: 4px; color: #efcf97; white-space: nowrap; }
 .prep-hud .shop-stat .shop-sigil { width: 16px; height: 16px; }

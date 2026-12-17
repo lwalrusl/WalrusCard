@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const js = readFileSync(new URL('../public/js/game.js', import.meta.url), 'utf8');
-const source = js.slice(js.indexOf('function shopRaces('), js.indexOf('// Remove every game overlay'))
+const source = js.slice(js.indexOf('const STEP_ICON'), js.indexOf('// Everything secondary'))
+  + js.slice(js.indexOf('function shopRaces('), js.indexOf('// Remove every game overlay'))
   + js.slice(js.indexOf('function mePiles('), js.indexOf('// ---------- 2. PLAY (my hand'))
   + js.slice(js.indexOf('function prepHud('), js.indexOf('// ---------- 2. PLAY: the spell book'));
 function fixture(frozen=false, wallet=4){
@@ -15,7 +16,7 @@ function fixture(frozen=false, wallet=4){
     classList:{contains:(k)=>attrs.class?.split(' ').includes(k)},click(){this.onclick?.();},
   });
   const me={id:'player',name:'Тест',hp:20,score:6,shield:3,deckCount:5,discardTop:'one',discardCount:2,shop:[{id:'one'}],legend:null,coins:wallet,frozen};
-  const g={players:[me],marketDeckCount:22,night:2,round:3,income:1,refreshCost:1,races:['test']};
+  const g={players:[me,{id:'bot',name:'Бот',hp:15,score:2,step:'ready'}],order:['bot','player'],first:'bot',phase:'playing',stage:'prep',marketDeckCount:22,night:2,round:3,income:1,refreshCost:1,races:['test']};
   const A={me,ownedRace:{test:2},wallet,screen:'shop'};
   const ctx=vm.createContext({
     h, g,A,lastCoins:0,SHIELD_HINT:'Щит', CARD_BY_ID:{one:{race:'neutral',name:'Карта 1'},wild:{race:'neutral',name:'Дикая магия'}},
@@ -25,9 +26,9 @@ function fixture(frozen=false, wallet=4){
     store:{game:g}, sound:{play(){}}, send:(...x)=>events.push(x), toast(){}, zoomCard(){},
     effCost:(_g,_m,id)=>id==='wild'?3:2, grimArt:x=>x, humanoid:()=>'', cardEl:(_id,opts)=>h('div',{class:'card '+opts.cls}),
     touchCard:(el,opts)=>Object.assign(el,{touch:opts}), avatarHTML:()=>'', cardBackHTML:()=>'', cardArt:()=>h('div',{class:'card-art'}),
-    playerBadges:()=>h('div',{class:'badges'}), deckModal(){},discardModal(){},
+    playerBadges:()=>h('div',{class:'badges'}), deckModal(){},discardModal(){}, casterDetails:(id)=>{ctx.detailsId=id;},
   });
-  vm.runInContext(source+"\nthis.view = shopScreen(g,A); this.bookHud = prepHud(g,A); this.top = topBar(g,A); this.bookTop=topBar(g,{...A,screen:'play'}); this.circleTop=topBar(g,{...A,screen:'circle'});",ctx);
+  vm.runInContext(source+"\nthis.view = shopScreen(g,A); this.bookHud = prepHud(g,A); this.bookOrder=prepOrder(g,A); this.top = topBar(g,A); this.bookTop=topBar(g,{...A,screen:'play'}); this.circleTop=topBar(g,{...A,screen:'circle'});",ctx);
   return {events,ctx,...ctx};
 }
 function at(el,cls){
@@ -91,4 +92,31 @@ test('races are behind the info control and the night is not printed in the shop
   info.attrs.onclick();
   assert.ok(at(f.ctx.openModal,'shop-race-detail'));
   assert.equal(at(f.ctx.openModal,'rm-chip').children[1].children[0],'Лешие');
+});
+
+test('shop and book show the server turn order with no redundant flag',()=>{
+  const f=fixture();
+  for(const order of [at(f.view,'prep-order'),f.bookOrder]){
+    const strip=at(order,'p-strip');
+    assert.deepEqual(strip.children.map(n=>n.attrs['data-mini']),['bot','player']);
+    assert.match(strip.children[0].attrs.title,/^1\. Бот/);
+    assert.equal(at(strip,'m-first'),null);
+  }
+  assert.equal(at(f.top,'p-strip'),null);
+});
+
+test('avatar opens player details and only active negative effects share the stat row',()=>{
+  const f=fixture();
+  const hud=at(f.view,'prep-hud');
+  assert.equal(at(hud,'badges'),null);
+  assert.equal(at(hud,'prep-effect'),null);
+  at(hud,'prep-avatar').attrs.onclick();
+  assert.equal(f.ctx.detailsId,'player');
+  f.ctx.A.me.rot=3;
+  f.ctx.A.me.hexed=true;
+  const affected=vm.runInContext('prepHud(g,A)',f.ctx);
+  const effects=at(affected,'shop-stats').children.filter(n=>n.attrs.class.split(' ').includes('prep-effect'));
+  assert.equal(effects.length,2);
+  assert.match(effects[0].attrs.title,/Гниль: 3/);
+  assert.match(effects[1].attrs.title,/Сглаз/);
 });

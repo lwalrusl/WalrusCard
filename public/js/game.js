@@ -102,10 +102,12 @@ function screenOf(g, A) {
 // Shop and book only need rebuilding when something on them changed (bots acting must not restart animations).
 function screenKey(g, A) {
   const me = A.me;
-  if (A.screen === 'shop') return 'shop:' + JSON.stringify([g.round, g.night, me.shop, me.legend, me.coins, me.stash, me.discount, me.frozen, me.deckCount, me.discardCount, me.discardTop, me.score, me.hp, me.shield, g.marketDeckCount, me.owned, me.canGold, me.power, g.income, me.rot, me.ward]);
+  const orderKey = (A.screen === 'shop' || A.screen === 'play')
+    ? [g.order, g.players.map(p => [p.id, p.avatar, p.name, p.hp, p.step, p.shield, p.score])] : null;
+  if (A.screen === 'shop') return 'shop:' + JSON.stringify([g.round, g.night, me.shop, me.legend, me.coins, me.stash, me.discount, me.frozen, me.deckCount, me.discardCount, me.discardTop, me.score, me.hp, me.shield, g.marketDeckCount, me.owned, me.canGold, me.power, g.income, me.rot, me.ward, me.hexed, orderKey]);
   if (A.screen === 'circle') return 'circle:' + JSON.stringify([g.phase, g.stage, g.round, g.current, g.first, g.crown, g.pile, me.queue, me.nextCoins,
     g.players.map((p) => [p.id, p.name, p.avatar, p.cardBack, p.hp, p.shield, p.power, p.queueCount, p.playedRaces, p.ready, p.step, p.perms, p.hexed, p.stash, p.bumps, p.kills, p.hero, p.score, p.rot, p.thorns, p.ward])]);
-  if (A.screen === 'play') return 'play:' + JSON.stringify([g.round, me.hand, me.queue, me.perms, me.hp, me.shield, me.deckCount, me.discardCount, me.score, me.rot, me.ward, me.discardTop, A.wallet, g.first, g.players.map((p) => [p.avatar,p.name,p.hp,p.step,p.shield,p.score])]);
+  if (A.screen === 'play') return 'play:' + JSON.stringify([g.round, me.hand, me.queue, me.perms, me.hp, me.shield, me.deckCount, me.discardCount, me.score, me.rot, me.ward, me.discardTop, A.wallet, me.hexed, orderKey]);
   return null;
 }
 export function renderGame(app) {
@@ -309,17 +311,19 @@ function phaseSteps(g, A) {
 const STEP_ICON = { shop: '🛒', play: '🎴', ready: '✅' };
 const STEP_TEXT = { shop: 'в лавке', play: 'готовит карты', ready: 'готов' };
 function playersStrip(g, A) {
-  return h('div', { class: 'p-strip' }, g.order.map((pid) => {
+  // The server already rotates order so the first caster is at the head of the array.
+  return h('div', { class: 'p-strip', role: 'list', 'aria-label': 'Порядок игроков в этом раунде' }, (g.order || []).map((pid, idx) => {
     const p = g.players.find((x) => x.id === pid);
+    if (!p) return null;
     const st = g.phase !== 'playing' ? '' : g.stage === 'prep' ? STEP_ICON[p.step] || '' : g.current === p.id ? '⚔️' : '';
-    return h('div', { class: `ps-mini ${p.id === A.me.id ? 'me' : ''} ${g.current === p.id ? 'current' : ''}`, 'data-mini': p.id,
-      title: `${p.id === A.me.id ? 'Ты' : p.name}: ❤️ ${p.hp}${p.shield ? ' 🛡️' + p.shield : ''} · ⭐ ${p.score}${g.stage === 'prep' && STEP_TEXT[p.step] ? ' · ' + STEP_TEXT[p.step] : ''}` },
+    return h('div', { class: `ps-mini ${p.id === A.me.id ? 'me' : ''} ${g.current === p.id ? 'current' : ''}`, 'data-mini': p.id, role: 'listitem',
+      title: `${idx + 1}. ${p.id === A.me.id ? 'Ты' : p.name}: ❤️ ${p.hp}${p.shield ? ' 🛡️' + p.shield : ''} · ⭐ ${p.score}${g.stage === 'prep' && STEP_TEXT[p.step] ? ' · ' + STEP_TEXT[p.step] : ''}` },
     h('div', { class: 'av-wrap', html: avatarHTML(p.avatar, 30) }),
-    g.first === p.id ? h('i', { class: 'm-first' }, '🚩') : null,
     st ? h('i', { class: 'm-step' }, st) : null,
     h('b', { class: `m-hp ${p.hp <= 6 ? 'low' : ''}` }, p.hp));
   }));
 }
+function prepOrder(g, A) { return h('div', { class: 'book-context prep-order' }, playersStrip(g, A)); }
 
 // Everything secondary (sound, music, effects, log, rules, exit, room info) lives behind one "Меню" button.
 // The menu is a modal outside the game root: arena re-renders never swallow its clicks.
@@ -620,15 +624,18 @@ function prepHud(g, A) {
   lastCoins = A.wallet;
   const walletTitle = `Монеты: ${A.wallet}${me.stash ? ` · в копилке: ${me.stash}` : ''}${me.discount ? ` · скидка: ${me.discount}` : ''}`;
   return h('div', { class: 'hud prep-hud', 'data-pid': me.id },
-    h('div', { class: 'portrait' }, h('div', { class: 'av-wrap', html: avatarHTML(me.avatar, 46) })),
+    h('button', { type: 'button', class: 'portrait prep-avatar', title: 'Герой и эффекты',
+      'aria-label': 'Герой и эффекты', onclick: () => casterDetails(me.id),
+    }, h('span', { class: 'av-wrap', html: avatarHTML(me.avatar, 46) })),
     h('div', { class: 'shop-hud-main' },
       h('div', { class: 'shop-stats', 'aria-label': 'Здоровье, монеты и звёзды' },
         stat('heart', me.hp, 'Здоровье: ' + me.hp, me.hp <= 6 ? 'low' : 'health'),
         h('span', { class: 'shop-stat money', title: walletTitle },
           shopSigil('coin'), h('b', { class: 'coin-val', 'data-from': from, 'data-to': A.wallet }, A.wallet)),
         stat('star', me.score, 'Звёзды: ' + me.score, 'score'),
-        me.shield ? stat('shield', me.shield, SHIELD_HINT, 'shop-shield') : null),
-      playerBadges(g, me)),
+        me.shield ? stat('shield', me.shield, SHIELD_HINT, 'shop-shield') : null,
+        me.rot ? stat('rot', me.rot, `Гниль: ${me.rot} урона в начале раунда`, 'prep-effect') : null,
+        me.hexed ? stat('hex', '', 'Сглаз: сброс карты в начале следующего раунда', 'prep-effect') : null)),
     mePiles(me));
 }
 
@@ -661,7 +668,7 @@ const WHEEL = '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#
   + '<circle cx="50" cy="50" r="10" fill="#e9b949" stroke="#2b1a0e" stroke-width="3"/></svg>';
 function patchShop(current, next) {
   current.querySelector('.stall').classList.toggle('frozen', next.querySelector('.stall').classList.contains('frozen'));
-  for (const selector of ['.scr-bottom']) {
+  for (const selector of ['.prep-order', '.scr-bottom']) {
     current.querySelector(selector).replaceWith(next.querySelector(selector));
   }
   for (const selector of ['.stall-goods', '.stall-special']) {
@@ -693,6 +700,8 @@ function patchShop(current, next) {
 }
 
 const SHOP_SIGILS = {
+  hex: '<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.7"/>',
+  rot: '<path d="M7 17c0-6 2-9 5-13 3 4 5 7 5 13a5 5 0 0 1-10 0Z"/><path d="M10 15v2m4-2v2"/>',
   rosette: '<path d="M12 2.7c1.9 0 2.6 1.8 2.9 3.2 1.4-.5 3.3-.7 4.3.8 1 1.5.1 3-.8 4 1.2.9 2.5 2.3 1.9 4.1-.6 1.7-2.5 2-4 1.8-.2 1.5-1 3.3-2.9 3.6-1.9.4-3-1.1-3.6-2.4-1.4.8-3.4 1-4.6-.4-1.1-1.3-.5-2.9.3-4.1-1.3-.6-2.7-1.7-2.5-3.4.3-1.8 2-2.5 3.5-2.5 0-1.4.6-3.2 2.4-3.8 1.2-.4 2.2.3 3.1 1.1z"/><circle cx="12" cy="12" r="2.7"/>',
   pile: '<rect x="7" y="4" width="12" height="16" rx="1"/><path d="M4 8v14h11"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>',
@@ -778,6 +787,7 @@ function shopScreen(g, A) {
       onclick: () => { send('game:action', { type: 'freeze' }); sound.play('pop'); },
     }, shopSigil('freeze')));
   return h('div', { class: 'screen shop-screen shop-v5' },
+    prepOrder(g, A),
     h('div', { class: 'stall-zone' },
       h('div', { class: `stall ${me.frozen ? 'frozen' : ''}` },
         h('div', { class: 'stall-row my-shop' },
@@ -870,7 +880,7 @@ function playScreen(g, A) {
   else if (!hand.length) hint = 'Всё выбрано — жми «Готов»';
   else hint = coarse() ? `${ci.lim ? `Ещё ${ci.left} · ` : ''}тяни в «Сыграю» · нажми — прочитать` : `${ci.lim ? `Можно сыграть ещё ${ci.left} · ` : ''}карты срабатывают в том порядке, в каком ты их выберешь`;
   return h('div', { class: 'screen play-screen' },
-    h('div', { class: 'book-context' }, playersStrip(g, A)),
+    prepOrder(g, A),
     h('div', { class: 'hint-line' }, hint),
     h('div', { class: 'book-zone' },
       h('div', { class: 'book-wrap' },
