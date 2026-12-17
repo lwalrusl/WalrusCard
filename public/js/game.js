@@ -702,7 +702,7 @@ function patchShop(current, next) {
 const SHOP_SIGILS = {
   hex: '<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.7"/>',
   rot: '<path d="M7 17c0-6 2-9 5-13 3 4 5 7 5 13a5 5 0 0 1-10 0Z"/><path d="M10 15v2m4-2v2"/>',
-  rosette: '<path d="M12 2.7c1.9 0 2.6 1.8 2.9 3.2 1.4-.5 3.3-.7 4.3.8 1 1.5.1 3-.8 4 1.2.9 2.5 2.3 1.9 4.1-.6 1.7-2.5 2-4 1.8-.2 1.5-1 3.3-2.9 3.6-1.9.4-3-1.1-3.6-2.4-1.4.8-3.4 1-4.6-.4-1.1-1.3-.5-2.9.3-4.1-1.3-.6-2.7-1.7-2.5-3.4.3-1.8 2-2.5 3.5-2.5 0-1.4.6-3.2 2.4-3.8 1.2-.4 2.2.3 3.1 1.1z"/><circle cx="12" cy="12" r="2.7"/>',
+  priceCoin: '<circle cx="12" cy="12" r="9.5" fill="#765622"/><circle cx="12" cy="12" r="6.8" stroke-opacity=".67"/><path d="M12 7.9v8.2m-2.8-6.3L12 7.9l2.8 1.9" stroke-width="1.25"/>',
   pile: '<rect x="7" y="4" width="12" height="16" rx="1"/><path d="M4 8v14h11"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>',
   heart: '<path d="M12 20 4.8 12.8c-5.3-5.3 2-11 7.2-5.8 5.2-5.2 12.5.5 7.2 5.8z"/>',
@@ -772,7 +772,7 @@ function shopScreen(g, A) {
       el,
       h('span', { class: `price-plate ${ok ? 'ok' : 'no'}`, 'data-cost': cost,
         title: ok ? `Цена: ${cost}` : `Цена: ${cost} · не хватает монет`,
-      }, shopSigil('rosette'), h('span', {}, cost)));
+      }, shopSigil('priceCoin'), h('span', {}, cost)));
   };
   const freezeLabel = me.frozen ? 'Разморозить' : 'Заморозить';
   const actions = h('div', { class: 'stall-actions', role: 'group', 'aria-label': 'Управление товаром' },

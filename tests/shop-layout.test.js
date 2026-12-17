@@ -52,7 +52,7 @@ test('shop tools keep their original actions, refresh cost and pressed state',()
   const price=at(f.view,'price-plate');
   assert.equal(price.tag,'span');
   assert.equal(price.children[1].children[0],2);
-  assert.match(price.children[0].attrs.html,/<circle cx="12" cy="12" r="2.7"/);
+  assert.match(price.children[0].attrs.html,/<circle cx="12" cy="12" r="9.5"/);
   assert.equal(price.attrs.onclick,undefined);
   const card=at(f.view,'shop-card');
   assert.match(card.attrs['aria-label'],/Купить «Карта 1» за 2/);

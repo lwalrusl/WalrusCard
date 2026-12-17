@@ -1296,3 +1296,54 @@ html:not([data-theme="kids"]) .cs-side:is(.is-glyph, .is-plate) .card .ic-row.or
   color: color-mix(in srgb, var(--ord) 44%, #fff0ca);
 }
 html:not([data-theme="kids"]) .cs-side:is(.is-glyph, .is-plate) .card .ic-row.ord .ord-symbol .gsvg { color: inherit !important; }
+
+/* A single top ribbon plus one dark wash behind the effects. */
+html:not([data-theme="kids"]) .cs-side .card {
+  --scroll-ink: rgba(15, 10, 8, .89);
+  --scroll-heading: color-mix(in srgb, var(--race-l, #f3e2b8) 74%, #f5e1b5);
+  --scroll-title-height: calc(var(--w) * .19);
+}
+html:not([data-theme="kids"]) .cs-side .card .card-name {
+  display: flex;
+  align-items: center;
+  width: auto;
+  min-height: var(--scroll-title-height);
+  margin: calc(var(--w) * -.034) calc(var(--w) * -.034) 0;
+  padding: calc(var(--w) * .014) calc(var(--w) * .208) calc(var(--w) * .014) calc(var(--w) * .05) !important;
+  border: 0;
+  border-radius: inherit;
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+  background: linear-gradient(90deg, var(--scroll-ink), rgba(15, 10, 8, .77));
+  color: var(--scroll-heading);
+}
+html:not([data-theme="kids"]) .cs-side .card .card-name span { color: inherit; }
+html:not([data-theme="kids"]) .cs-side .card .race-badge {
+  top: 0;
+  height: var(--scroll-title-height);
+  color: var(--scroll-heading);
+}
+html:not([data-theme="kids"]) .cs-side:is(.is-glyph, .is-plate) .card .card-text.icons {
+  justify-content: safe center;
+  border: 0 !important;
+  border-radius: 0;
+  background: linear-gradient(90deg, transparent, var(--scroll-ink) 32%, var(--scroll-ink) 100%) !important;
+}
+html:not([data-theme="kids"]) .cs-side:is(.is-glyph, .is-plate) .card .ic-row:is(.ally, .turn, .ord) {
+  background: none !important;
+}
+html:not([data-theme="kids"]) .cs-side .card :is(.atk, .vp) {
+  --badge-w: calc(var(--w) * .236);
+  bottom: calc(var(--w) * -.03);
+  font-size: calc(var(--w) * .13);
+}
+html:not([data-theme="kids"]) .cs-side .card .atk { left: calc(var(--w) * -.028); }
+html:not([data-theme="kids"]) .cs-side .card .vp { right: calc(var(--w) * -.026); }
+html:not([data-theme="kids"]) .cs-side .card .atk.per { font-size: calc(var(--w) * .108); }
+
+html .shop-v5 .price-plate:is(.ok,.no) { min-height: 31px; font-size: 22px; gap: 5px; }
+.shop-v5 .price-plate .shop-sigil { width: 21px; height: 21px; color: #e6bd77; }
+@media (max-width: 760px), (max-height: 540px) and (orientation: landscape) {
+  html .shop-v5 .price-plate:is(.ok,.no) { min-height: 22px; font-size: 17px; }
+  .shop-v5 .price-plate .shop-sigil { width: 16px; height: 16px; }
+}
