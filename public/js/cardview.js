@@ -60,7 +60,7 @@ export function cardEl(id, opts = {}) {
     h('span', { class: 'ct-ico', html: d.type === 'place' ? '🏠' : raceGlyph(d.race, race.icon) }), ' ',
     h('span', { class: 'ct-name' }, d.type === 'place' ? 'Место' : d.race !== 'neutral' && d.type !== 'event' && d.type !== 'curse' ? race.name : TYPES[d.type])),
   d.type !== 'event' && d.type !== 'curse' ? h('div', { class: 'race-badge', title: race.name }, hasArt('races', d.race) ? h('b', { class: 'gmask rb-img', style: { '--m': `url('${artUrl('races', d.race)}')` } }) : h('span', {}, race.icon)) : null,
-  // price is not printed on the card: it is shown only on the shop's «Купить · N» button (and in the zoom details)
+  // price is not printed on the card; the shop shows it below the card and in the zoom details
   atkBadge(d, opts),
   d.vp ? h('div', { class: `vp ${d.vp < 0 ? 'neg' : ''}`, title: d.vp < 0 ? 'Минус звезда в конце игры' : `Звёзды в конце игры: ${d.vp}` }, h('span', {}, d.vp > 0 ? String(d.vp) : '−1')) : null,
   opts.gold ? h('div', { class: 'gold-tag', title: 'Золотая карта: все числа ×2' }, '⭐×2') : null,

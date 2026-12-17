@@ -5,13 +5,16 @@ import vm from 'node:vm';
 
 const js = readFileSync(new URL('../public/js/game.js', import.meta.url), 'utf8');
 const source = js.slice(js.indexOf('function shopRaces('), js.indexOf('// Remove every game overlay'))
-  + js.slice(js.indexOf('function hud('), js.indexOf('// ---------- 2. PLAY: the spell book'));
+  + js.slice(js.indexOf('function mePiles('), js.indexOf('// ---------- 2. PLAY (my hand'))
+  + js.slice(js.indexOf('function prepHud('), js.indexOf('// ---------- 2. PLAY: the spell book'));
 function fixture(frozen=false, wallet=4){
   const events=[];
   const h=(tag,attrs,...children)=>({
-    tag,attrs,children:children.flat(Infinity).filter(x=>x!=null),dataset:{},
+    tag,attrs,children:children.flat(Infinity).filter(x=>x!=null),dataset:{}, listeners:{},
+    setAttribute(k,v){this.attrs[k]=v;},addEventListener(k,f){this.listeners[k]=f;},
+    classList:{contains:(k)=>attrs.class?.split(' ').includes(k)},click(){this.onclick?.();},
   });
-  const me={id:'player',name:'Тест',hp:20,score:6,shield:3,shop:[{id:'one'}],legend:null,coins:wallet,frozen};
+  const me={id:'player',name:'Тест',hp:20,score:6,shield:3,deckCount:5,discardTop:'one',discardCount:2,shop:[{id:'one'}],legend:null,coins:wallet,frozen};
   const g={players:[me],marketDeckCount:22,night:2,round:3,income:1,refreshCost:1,races:['test']};
   const A={me,ownedRace:{test:2},wallet,screen:'shop'};
   const ctx=vm.createContext({
@@ -20,11 +23,11 @@ function fixture(frozen=false, wallet=4){
     raceGlyph:()=>'', modal:n=>{ctx.openModal=n;}, analyze:()=>A, iconsBtn:()=>null, phaseSteps:()=>null,
     document:{querySelector(){return null;}},
     store:{game:g}, sound:{play(){}}, send:(...x)=>events.push(x), toast(){}, zoomCard(){},
-    effCost:(_g,_m,id)=>id==='wild'?3:2, grimArt:x=>x, humanoid:()=>'', cardEl:()=>h('div',{class:'card'}),
-    touchCard:x=>x, avatarHTML:()=>'', heartGem:()=>h('span',{class:'hp-gem'}), hpBar:()=>h('div',{class:'hp'}),
-    playerBadges:()=>h('div',{class:'badges'}), mePiles:(_m,score=true)=>h('div',{class:'me-piles'},score?h('div',{class:'score-chip'}):null),
+    effCost:(_g,_m,id)=>id==='wild'?3:2, grimArt:x=>x, humanoid:()=>'', cardEl:(_id,opts)=>h('div',{class:'card '+opts.cls}),
+    touchCard:(el,opts)=>Object.assign(el,{touch:opts}), avatarHTML:()=>'', cardBackHTML:()=>'', cardArt:()=>h('div',{class:'card-art'}),
+    playerBadges:()=>h('div',{class:'badges'}), deckModal(){},discardModal(){},
   });
-  vm.runInContext(source+'\nthis.view = shopScreen(g,A); this.playHud = hud(g,A); this.top = topBar(g,A);',ctx);
+  vm.runInContext(source+"\nthis.view = shopScreen(g,A); this.bookHud = prepHud(g,A); this.top = topBar(g,A); this.bookTop=topBar(g,{...A,screen:'play'}); this.circleTop=topBar(g,{...A,screen:'circle'});",ctx);
   return {events,ctx,...ctx};
 }
 function at(el,cls){
@@ -46,10 +49,18 @@ test('shop tools keep their original actions, refresh cost and pressed state',()
   assert.equal(freeze.attrs['aria-label'],'Разморозить');
   refresh.attrs.onclick(); freeze.attrs.onclick();
   const price=at(f.view,'price-plate');
-  assert.equal(price.children[0].children[0],2);
-  assert.match(price.attrs['aria-label'],/Купить «Карта 1» за 2/);
-  price.attrs.onclick();
+  assert.equal(price.tag,'span');
+  assert.equal(price.children[1].children[0],2);
+  assert.match(price.children[0].attrs.html,/<circle cx="12" cy="12" r="2.7"/);
+  assert.equal(price.attrs.onclick,undefined);
+  const card=at(f.view,'shop-card');
+  assert.match(card.attrs['aria-label'],/Купить «Карта 1» за 2/);
+  card.onclick();
+  card.touch.onTap();
   assert.equal(f.events.map(e=>e[1].type).join(','),'refresh,freeze,buy');
+  card.touch.onDrop();
+  card.listeners.keydown({key:'Enter',preventDefault(){},stopPropagation(){}});
+  assert.equal(f.events.filter(e=>e[1].type==='buy').length,3);
   assert.equal(at(fixture(false,0).view,'refresh').attrs.disabled,true);
 });
 test('shop keeps the heart, shield and score area without the redundant HP bar',()=>{
@@ -61,11 +72,19 @@ test('shop keeps the heart, shield and score area without the redundant HP bar',
   assert.equal(at(hud,'score-chip'),null);
   assert.ok(at(hud,'shop-shield'));
   assert.equal(at(hud,'hp'),null);
-  assert.ok(at(f.playHud,'hp'));
+  assert.ok(at(f.bookHud,'prep-hud'));
+  assert.ok(at(f.bookHud,'shop-stats'));
+  for(const key of ['deck-pile','discard-pile'])assert.ok(at(at(hud,key),'pile-thumb'));
+  assert.ok(at(at(hud,'discard-pile'),'card-art'));
 });
 
 test('races are behind the info control and the night is not printed in the shop header',()=>{
   const f=fixture();
+  for (const header of [f.top,f.bookTop,f.circleTop]){
+    assert.ok(at(header,'match-top'));
+    assert.ok(at(header,'shop-info-btn'));
+    assert.equal(at(header,'p-strip'),null);
+  }
   const info=at(f.top,'shop-info-btn');
   assert.equal(info.attrs['aria-label'],'Расы этой партии');
   assert.equal(at(f.top,'rc-night'),null);

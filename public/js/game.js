@@ -4,7 +4,7 @@ import { grimArt } from './grim.js';
 import { store, send } from './api.js';
 import { cardEl, keywordBoxes, zoomCardModal } from './cardview.js';
 import { raceGlyph } from './glyphs.js';
-import { avatarHTML, casterHTML, cardBackHTML, warmCardArt } from './art.js';
+import { avatarHTML, casterHTML, cardArt, cardBackHTML, warmCardArt } from './art.js';
 import { casterModelHTML } from './caster-model.js';
 import { CARD_BY_ID, RACES, CARDS } from '/shared/cards.js';
 import { cardLines, plural } from '/shared/text.js';
@@ -105,7 +105,7 @@ function screenKey(g, A) {
   if (A.screen === 'shop') return 'shop:' + JSON.stringify([g.round, g.night, me.shop, me.legend, me.coins, me.stash, me.discount, me.frozen, me.deckCount, me.discardCount, me.discardTop, me.score, me.hp, me.shield, g.marketDeckCount, me.owned, me.canGold, me.power, g.income, me.rot, me.ward]);
   if (A.screen === 'circle') return 'circle:' + JSON.stringify([g.phase, g.stage, g.round, g.current, g.first, g.crown, g.pile, me.queue, me.nextCoins,
     g.players.map((p) => [p.id, p.name, p.avatar, p.cardBack, p.hp, p.shield, p.power, p.queueCount, p.playedRaces, p.ready, p.step, p.perms, p.hexed, p.stash, p.bumps, p.kills, p.hero, p.score, p.rot, p.thorns, p.ward])]);
-  if (A.screen === 'play') return 'play:' + JSON.stringify([g.round, me.hand, me.queue, me.perms, me.hp, me.shield, me.deckCount, me.discardCount, me.score, me.rot, me.ward, g.players.map((p) => [p.hp, p.shield, p.score])]);
+  if (A.screen === 'play') return 'play:' + JSON.stringify([g.round, me.hand, me.queue, me.perms, me.hp, me.shield, me.deckCount, me.discardCount, me.score, me.rot, me.ward, me.discardTop, A.wallet, g.first, g.players.map((p) => [p.avatar,p.name,p.hp,p.step,p.shield,p.score])]);
   return null;
 }
 export function renderGame(app) {
@@ -302,7 +302,7 @@ function phaseSteps(g, A) {
   const cur = g.phase !== 'playing' ? null : g.stage === 'resolve' ? 'resolve' : A.me === SPECTATOR ? null : A.me.step === 'shop' ? 'shop' : 'play';
   const idx = STEPS.findIndex((s) => s[0] === cur);
   return h('div', { class: 'phase-steps', title: 'Раунд: лавка → подготовка карт → розыгрыш. Все готовятся одновременно.' },
-    STEPS.map(([id, ico, name], i) => h('div', { class: `ps ${i === idx ? 'on' : ''} ${idx > i ? 'done' : ''}` },
+    STEPS.map(([id, ico, name], i) => h('div', { class: `ps ${i === idx ? 'on' : ''} ${idx > i ? 'done' : ''}`, title: name, 'aria-label': name, 'aria-current': i === idx ? 'step' : null },
       h('span', { class: 'ps-ico' }, idx > i ? '✓' : ico), h('span', { class: 'ps-name' }, name))));
 }
 
@@ -363,26 +363,23 @@ function shopRaces(g, A) {
   const races = g.races || [];
   modal(h('div', { class: 'shop-race-detail' },
     h('h3', {}, 'Расы этой партии'),
-    h('p', {}, 'Только эти расы встречаются в лавке.'),
+    h('p', {}, races.length ? 'Только эти расы встречаются в лавке.' : 'Список пока недоступен.'),
     races.map(r => h('div', { class: 'rm-chip', style: { '--race': RACES[r].color }, title: RACES[r].desc },
       h('i', { html: raceGlyph(r, RACES[r].icon) }), h('b', {}, RACES[r].name),
       A.ownedRace[r] ? h('small', {}, '×' + A.ownedRace[r]) : null))));
 }
 function topBar(g, A) {
-  const shop = A.screen === 'shop';
-  return h('div', { class: shop ? 'g-top shop-top' : 'g-top' },
+  return h('div', { class: 'g-top match-top' },
     h('div', { class: 'chip round-chip', title: `Раунд ${g.round} из ${g.maxRounds || '?'}${(g.night || 1) > 1 ? ` · ночь ${g.night}` : ''}. На рассвете (последний раунд) игра кончается` },
-      h('span', { class: 'rc-word' }, 'Раунд '), h('b', {}, g.round), g.maxRounds ? h('small', { class: 'rc-max' }, '/' + g.maxRounds) : null,
-      !shop && (g.night || 1) > 1 ? h('span', { class: 'rc-night' }, ' 🌒' + g.night) : null),
+      h('span', { class: 'rc-word' }, 'Раунд '), h('b', {}, g.round), g.maxRounds ? h('small', { class: 'rc-max' }, '/' + g.maxRounds) : null),
     g.phase === 'ended' ? h('div', { class: 'turn-banner' }, '🏁 Игра окончена') : phaseSteps(g, A),
     g.rage ? h('div', { class: 'chip rage-chip', title: `Гнев капища: все атаки бьют на +${g.rage} сильнее. Растёт каждые 3 раунда${g.final ? '. Финальный раунд: +2' : ''}` }, `${g.final ? '🏁 ' : ''}🔥 +${g.rage}`) : null,
     h('div', { class: 'timer', title: 'Время' }, h('div', { class: 'timer-fill' }, h('i', { class: 'fuse-spark' }))),
-    A.screen === 'play' ? playersStrip(g, A) : null,
     h('div', { class: 'grow' }),
     iconsBtn(),
-    shop && g.races?.length ? h('button', { type: 'button', class: 'btn menu-btn shop-info-btn', 'aria-label': 'Расы этой партии',
+    h('button', { type: 'button', class: 'btn menu-btn shop-info-btn', 'aria-label': 'Расы этой партии',
       title: 'Расы этой партии', onclick: () => { const cur = store.game || g; shopRaces(cur, analyze(cur)); },
-    }, shopSigil('info')) : null,
+    }, shopSigil('info')),
     h('button', { class: 'btn menu-btn', title: 'Звук, музыка, правила, выход', 'aria-label': 'Меню', onclick: () => gameMenu(store.game || g, analyze(store.game || g)) },
       h('span', { class: 'burger' }, h('i'), h('i'), h('i')), h('span', { class: 'menu-cap' }, 'Меню')),
   );
@@ -471,11 +468,16 @@ function playerBadges(g, p) {
   );
 }
 
-function mePiles(me, withScore = true) {
+function mePiles(me) {
+  const hasDiscard = Boolean(CARD_BY_ID[me.discardTop]);
+  const slot = (kind, label, title, action, art) => h('button', {
+    type: 'button', class: 'pile ' + kind, title, onclick: action,
+  }, h('span', { class: 'pile-thumb' + (art ? '' : ' empty'), 'aria-hidden': 'true' }, art || shopSigil('pile')), h('span', {}, label));
   return h('div', { class: 'me-piles' },
-    h('button', { class: 'pile', title: 'Твоя колода — посмотреть все свои карты', onclick: () => deckModal(me) }, h('div', { class: `mini-back stack-${Math.min(4, Math.ceil(me.deckCount / 4))}`, html: cardBackHTML(me.cardBack) }), h('span', {}, `Колода ${me.deckCount}`)),
-    h('button', { class: 'pile', title: 'Сброс: сюда попадают купленные карты', onclick: () => discardModal(me) }, me.discardTop ? h('div', { class: 'mini-card' }, cardEl(me.discardTop, { cls: 'tiny' })) : h('div', { class: 'mini-empty' }), h('span', {}, `Сброс ${me.discardCount}`)),
-    withScore ? h('div', { class: 'score-chip', title: 'Твои звёзды (очки) сейчас' }, `⭐ ${me.score}`) : null);
+    slot('deck-pile', `Колода ${me.deckCount}`, 'Твоя колода — посмотреть карты', () => deckModal(me),
+      me.deckCount ? h('div', { class: 'pile-deck-art', html: cardBackHTML(me.cardBack) }) : null),
+    slot('discard-pile', `Сброс ${me.discardCount}`, 'Сброс: сюда попадают купленные карты', () => discardModal(me),
+      hasDiscard ? cardArt(me.discardTop, true) : null));
 }
 
 // ---------- 2. PLAY (my hand and my field) ----------
@@ -610,29 +612,23 @@ function pri(c) {
 }
 
 // My corner of the screen: portrait, health, purse, piles.
-function hud(g, A, { coins = false } = {}) {
+function prepHud(g, A) {
   const me = A.me;
-  if (coins) {
-    const stat = (icon, value, label, cls = '') => h('span', { class: 'shop-stat ' + cls, title: label },
-      shopSigil(icon), h('b', {}, value));
-    const from = lastCoins;
-    lastCoins = A.wallet;
-    const walletTitle = `Монеты: ${A.wallet}${me.stash ? ` · в копилке: ${me.stash}` : ''}${me.discount ? ` · скидка: ${me.discount}` : ''}`;
-    return h('div', { class: 'hud shop-hud', 'data-pid': me.id },
-      h('div', { class: 'portrait' }, h('div', { class: 'av-wrap', html: avatarHTML(me.avatar, 46) })),
-      h('div', { class: 'shop-hud-main' },
-        h('div', { class: 'shop-stats', 'aria-label': 'Здоровье, монеты и звёзды' },
-          stat('heart', me.hp, 'Здоровье: ' + me.hp, me.hp <= 6 ? 'low' : 'health'),
-          h('span', { class: 'shop-stat money', title: walletTitle },
-            shopSigil('coin'), h('b', { class: 'coin-val', 'data-from': from, 'data-to': A.wallet }, A.wallet)),
-          stat('star', me.score, 'Звёзды: ' + me.score, 'score'),
-          me.shield ? stat('shield', me.shield, SHIELD_HINT, 'shop-shield') : null),
-        playerBadges(g, me)),
-      mePiles(me, false));
-  }
-  return h('div', { class: 'hud', 'data-pid': me.id },
-    h('div', { class: 'portrait' }, h('div', { class: 'av-wrap', html: avatarHTML(me.avatar, 60) }), heartGem(me)),
-    h('div', { class: 'hud-col' }, h('div', { class: 'opp-name' }, me.name), hpBar(me), playerBadges(g, me)),
+  const stat = (icon, value, label, cls = '') => h('span', { class: 'shop-stat ' + cls, title: label },
+    shopSigil(icon), h('b', {}, value));
+  const from = lastCoins;
+  lastCoins = A.wallet;
+  const walletTitle = `Монеты: ${A.wallet}${me.stash ? ` · в копилке: ${me.stash}` : ''}${me.discount ? ` · скидка: ${me.discount}` : ''}`;
+  return h('div', { class: 'hud prep-hud', 'data-pid': me.id },
+    h('div', { class: 'portrait' }, h('div', { class: 'av-wrap', html: avatarHTML(me.avatar, 46) })),
+    h('div', { class: 'shop-hud-main' },
+      h('div', { class: 'shop-stats', 'aria-label': 'Здоровье, монеты и звёзды' },
+        stat('heart', me.hp, 'Здоровье: ' + me.hp, me.hp <= 6 ? 'low' : 'health'),
+        h('span', { class: 'shop-stat money', title: walletTitle },
+          shopSigil('coin'), h('b', { class: 'coin-val', 'data-from': from, 'data-to': A.wallet }, A.wallet)),
+        stat('star', me.score, 'Звёзды: ' + me.score, 'score'),
+        me.shield ? stat('shield', me.shield, SHIELD_HINT, 'shop-shield') : null),
+      playerBadges(g, me)),
     mePiles(me));
 }
 
@@ -682,6 +678,7 @@ function patchShop(current, next) {
       card.classList.toggle('too-expensive', nextCard.classList.contains('too-expensive'));
       card.dataset.shopCost = nextCard.dataset.shopCost;
       card.onclick = nextCard.onclick;
+      card.setAttribute('aria-label', nextCard.getAttribute('aria-label'));
       for (const badge of ['.syn-tag', '.gold-hint']) {
         const oldBadge = card.querySelector(badge), newBadge = nextCard.querySelector(badge);
         if (oldBadge?.dataset.shopBadge === newBadge?.dataset.shopBadge) continue;
@@ -696,6 +693,8 @@ function patchShop(current, next) {
 }
 
 const SHOP_SIGILS = {
+  rosette: '<path d="M12 2.7c1.9 0 2.6 1.8 2.9 3.2 1.4-.5 3.3-.7 4.3.8 1 1.5.1 3-.8 4 1.2.9 2.5 2.3 1.9 4.1-.6 1.7-2.5 2-4 1.8-.2 1.5-1 3.3-2.9 3.6-1.9.4-3-1.1-3.6-2.4-1.4.8-3.4 1-4.6-.4-1.1-1.3-.5-2.9.3-4.1-1.3-.6-2.7-1.7-2.5-3.4.3-1.8 2-2.5 3.5-2.5 0-1.4.6-3.2 2.4-3.8 1.2-.4 2.2.3 3.1 1.1z"/><circle cx="12" cy="12" r="2.7"/>',
+  pile: '<rect x="7" y="4" width="12" height="16" rx="1"/><path d="M4 8v14h11"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>',
   heart: '<path d="M12 20 4.8 12.8c-5.3-5.3 2-11 7.2-5.8 5.2-5.2 12.5.5 7.2 5.8z"/>',
   coin: '<circle cx="12" cy="12" r="9"/><path d="M12 6.5 14 10l3.5 2-3.5 2-2 3.5-2-3.5-3.5-2 3.5-2z"/>',
@@ -727,6 +726,15 @@ function shopScreen(g, A) {
     if (where !== 'wild' && (me.canGold || []).includes(c.id)) badges.push(h('div', { class: 'gold-hint', 'data-shop-badge': 'gold', title: 'У тебя уже есть такая карта: купишь — две сольются в одну ЗОЛОТУЮ, все числа ×2!' }, '⭐ станет золотой!'));
     const el = cardEl(c.id, { uid: c.uid, cost, cls: `shop-card market-card ${ok ? 'affordable' : 'too-expensive'} ${where === 'legend' ? 'is-legend' : ''}`, badges });
     el.onclick = ok ? () => buy(where, idx) : () => zoomCard(c.id);
+    el.setAttribute('role', 'button');
+    el.setAttribute('aria-label', ok ? `Купить «${d.name}» за ${cost}` : `«${d.name}»: цена ${cost}, не хватает монет. Подробнее`);
+    el.tabIndex = 0;
+    el.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (!event.repeat) el.click();
+    });
     el.dataset.shopCost = cost;
     return touchCard(el, {
       onTap: () => zoomCard(c.id), canDrag: () => el.classList.contains('affordable'), onDrop: () => buy(where, idx),
@@ -743,7 +751,7 @@ function shopScreen(g, A) {
     sound.play('end');
     send('game:action', { type: 'leaveShop' });
   };
-  // a good on the counter: the card and a price plate under it (clicking either buys)
+  // The number below the card is a passive shelf label, not a second buy control.
   const good = (c, where, idx, label) => {
     if (!c) return h('div', { class: 'good empty' }, h('div', { class: 'card-slot empty shop-slot' }, h('span', {}, 'Куплено')),
       h('span', { class: 'price-plate', 'aria-hidden': 'true' }));
@@ -753,10 +761,9 @@ function shopScreen(g, A) {
     return h('div', { class: `good ${where}` },
       label ? h('div', { class: 'good-label' }, label) : null,
       el,
-      h('button', { type: 'button', class: `price-plate ${ok ? 'ok' : 'no'}`, 'data-cost': cost,
-        'aria-label': ok ? `Купить «${CARD_BY_ID[c.id].name}» за ${cost}` : `«${CARD_BY_ID[c.id].name}»: цена ${cost}, не хватает монет. Подробнее`,
-        title: ok ? 'Купить' : 'Не хватает монет', onclick: () => (ok ? buy(where, idx) : zoomCard(c.id)),
-      }, h('span', {}, cost), shopSigil('coin')));
+      h('span', { class: `price-plate ${ok ? 'ok' : 'no'}`, 'data-cost': cost,
+        title: ok ? `Цена: ${cost}` : `Цена: ${cost} · не хватает монет`,
+      }, shopSigil('rosette'), h('span', {}, cost)));
   };
   const freezeLabel = me.frozen ? 'Разморозить' : 'Заморозить';
   const actions = h('div', { class: 'stall-actions', role: 'group', 'aria-label': 'Управление товаром' },
@@ -779,7 +786,7 @@ function shopScreen(g, A) {
             good(me.legend, 'legend', 0, null),
             good({ id: 'wild' }, 'wild', 0, '🌀 Всегда есть'))))),
     h('div', { class: 'scr-bottom' },
-      hud(g, A, { coins: true }),
+      prepHud(g, A),
       h('div', { class: 'shop-end' }, actions,
         h('button', { class: 'btn btn-primary btn-leave leave-shop', title: 'Горячая клавиша: Enter', onclick: leave }, 'Отпустить торговца ➜'))),
   );
@@ -863,6 +870,7 @@ function playScreen(g, A) {
   else if (!hand.length) hint = 'Всё выбрано — жми «Готов»';
   else hint = coarse() ? `${ci.lim ? `Ещё ${ci.left} · ` : ''}тяни в «Сыграю» · нажми — прочитать` : `${ci.lim ? `Можно сыграть ещё ${ci.left} · ` : ''}карты срабатывают в том порядке, в каком ты их выберешь`;
   return h('div', { class: 'screen play-screen' },
+    h('div', { class: 'book-context' }, playersStrip(g, A)),
     h('div', { class: 'hint-line' }, hint),
     h('div', { class: 'book-zone' },
       h('div', { class: 'book-wrap' },
@@ -890,7 +898,7 @@ function playScreen(g, A) {
         h('div', { class: 'book-actions me-actions' },
           h('button', { class: 'btn btn-accent', title: 'Быстро: карты по готовому порядку, без раздумий (Пробел). Обычно хуже, чем выбрать самому', disabled: !hand.some((c) => castable(g, me, c)), onclick: () => playAllFlow(g, me) }, '▶▶ Сыграть подряд'),
           h('button', { class: 'btn btn-primary end-turn', onclick: ready, title: 'Закончить: невыбранные карты останутся в руке (Enter)' }, '✔ Готов')))),
-    h('div', { class: 'scr-bottom' }, hud(g, A)),
+    h('div', { class: 'scr-bottom' }, prepHud(g, A)),
   );
 }
 // Size the book for a full page so removing a card never grows its neighbours.
