@@ -1388,3 +1388,101 @@ html:not([data-theme="kids"]) .cs-side:is(.is-glyph, .is-plate) .card .ic > :is(
 
 /* Damage is already shown in the rail; leave the bottom-left negative space for art. */
 html:not([data-theme="kids"]) .cs-side .card .atk { display: none; }
+
+/* Compact shop chrome: keep the toolbar, turn order, scrollable shelf and footer in their own rows. */
+@media (max-width: 760px), (max-height: 540px) and (orientation: landscape) {
+  html .game.v3 .g-top.match-top :is(.round-chip, .phase-steps, .phase-steps .ps, .menu-btn) {
+    border-radius: 12px;
+  }
+  html .game.v3 .g-top.match-top :is(.round-chip, .phase-steps, .menu-btn) {
+    min-block-size: 40px;
+  }
+  html .game.v3 .g-top.match-top .phase-steps .ps { min-block-size: 34px; }
+  .game.v3.screen-shop .shop-screen.shop-v5 { padding-block-end: 0; }
+  .game.v3 .shop-v5 .prep-order {
+    flex: none;
+    padding-inline: 5px;
+    overflow: visible;
+  }
+  html .game.v3 .shop-v5 .prep-order .p-strip {
+    flex: 0 1 auto;
+    max-inline-size: 100%;
+    box-sizing: border-box;
+    overflow: visible;
+    gap: clamp(8px, 2.4vw, 13px);
+    padding: 5px 10px 9px;
+  }
+  .shop-v5 .prep-order .ps-mini .avatar { --s: 29px !important; }
+  .shop-v5 .prep-order .m-step { inset-inline-start: -2px; inset-block-end: -3px; }
+  .shop-v5 .prep-order .m-hp { inset-inline-end: -4px; inset-block-end: -3px; }
+
+  .game.v3 .shop-v5 .stall-zone {
+    flex: 1 1 0;
+    min-block-size: 0;
+    overflow: auto;
+    align-items: safe center;
+    justify-content: safe center;
+    overscroll-behavior: contain;
+  }
+  .game.v3 .shop-v5 .stall { flex: none; }
+  .game.v3 .shop-v5 .scr-bottom {
+    position: relative;
+    inset: auto;
+    z-index: 4;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "stats" "actions";
+    align-items: center;
+    flex: none;
+    gap: 5px;
+    min-inline-size: 0;
+    padding: 2px 3px 0;
+  }
+  html .game.v3 .shop-v5 .scr-bottom .prep-hud {
+    grid-area: stats;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    justify-self: stretch;
+    column-gap: clamp(4px, 1.65vw, 10px);
+    min-inline-size: 0;
+    padding: 0;
+  }
+  .shop-v5 .prep-hud .shop-stats { flex-wrap: wrap; row-gap: 4px; }
+  .shop-v5 .prep-hud .me-piles { flex: none; }
+  .game.v3 .shop-v5 .scr-bottom .shop-end {
+    grid-area: actions;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px;
+    align-items: center;
+    min-inline-size: 0;
+  }
+  .game.v3 .shop-v5 .shop-end .btn-leave {
+    position: static;
+    inset: auto;
+    justify-self: end;
+    width: auto;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    min-block-size: 44px;
+    margin: 0;
+    white-space: normal;
+    text-align: center;
+  }
+}
+@media (max-width: 470px) {
+  html .game.v3 .g-top.match-top .menu-btn {
+    width: 36px;
+    justify-content: center;
+    padding-inline: 0;
+  }
+  .g-top.match-top :is(.ib-cap, .menu-cap) {
+    display: block !important;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
