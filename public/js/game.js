@@ -747,8 +747,8 @@ function shopScreen(g, A) {
     el.dataset.shopCost = cost;
     return touchCard(el, {
       onTap: () => zoomCard(c.id), canDrag: () => el.classList.contains('affordable'), onDrop: () => buy(where, idx),
-      label: () => `Отпусти — купить за ${el.dataset.shopCost} 🪙`, pad: 70,
-      zone: () => document.querySelector('.shop-screen .scr-bottom'),
+      label: () => `Отпусти — купить за ${el.dataset.shopCost} 🪙`, pad: 3, direction: 'down',
+      zone: () => document.querySelector('.shop-screen .prep-hud'),
     });
   };
   const wildCost = effCost(g, me, 'wild');

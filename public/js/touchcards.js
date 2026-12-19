@@ -14,24 +14,29 @@ const inside = (r, x, y, pad = 0) => x >= r.left - pad && x <= r.right + pad && 
 
 // el: the card; onTap: show details; zone(): the drop target element; onDrop: act; canDrag: whether it can act now;
 // label: what the drop zone says while dragging
-export function touchCard(el, { onTap, zone, onDrop, canDrag = true, label = '', pad = 24 }) {
+export function touchCard(el, { onTap, zone, onDrop, canDrag = true, label = '', pad = 24, direction }) {
   const draggable = () => typeof canDrag === 'function' ? canDrag() : canDrag;
   el.dataset.touch = '1';
   // Android long press fires contextmenu: details are already opened by the tap, don't open them twice
   el.addEventListener('contextmenu', (e) => { if (Date.now() - lastTouch < 1500) { e.preventDefault(); e.stopImmediatePropagation(); } });
-  // Pointer events alone can't stop the browser from scrolling the page or pulling it to refresh while a card is
-  // dragged down (it then cancels the drag). Cancelling touchmove can: once a draggable card is touched and the
-  // finger moves anything but mostly sideways, the gesture belongs to the card.
+  // The book keeps its original drag behavior. In the shop only a downward
+  // drag owns the card; an upward swipe scrolls the shelf.
+  const downward = direction === 'down';
+  const downDrag = (dx, dy) => dy > 0 && Math.abs(dx) <= dy * 1.5;
   let tsx = 0, tsy = 0, owned = null;
-  el.addEventListener('touchstart', (t) => { if (t.touches.length === 1) { tsx = t.touches[0].clientX; tsy = t.touches[0].clientY; owned = null; } }, { passive: true });
+  let scrollBox = null, scrollStart = 0;
+  el.addEventListener('touchstart', (t) => { if (t.touches.length === 1) { tsx = t.touches[0].clientX; tsy = t.touches[0].clientY; owned = null;
+      scrollBox = downward && !globalThis.CSS?.supports?.('touch-action', 'pan-down') ? el.closest('.stall-zone') : null;
+      scrollStart = scrollBox?.scrollTop ?? 0; } }, { passive: true });
   el.addEventListener('touchmove', (t) => {
     if (!draggable() || t.touches.length !== 1) return;
     if (owned === null) {
-      const dx = Math.abs(t.touches[0].clientX - tsx), dy = Math.abs(t.touches[0].clientY - tsy);
-      if (dx < 3 && dy < 3) { if (t.cancelable) t.preventDefault(); return; }
-      owned = !(dx > dy * 1.5);
+      const dx = t.touches[0].clientX - tsx, dy = t.touches[0].clientY - tsy;
+      if (Math.abs(dx) < 3 && Math.abs(dy) < 3) { if (!downward && t.cancelable) t.preventDefault(); return; }
+      owned = downward ? downDrag(dx, dy) : !(Math.abs(dx) > Math.abs(dy) * 1.5);
     }
-    if (owned && t.cancelable) t.preventDefault();
+    if (!owned && scrollBox) scrollBox.scrollTop = scrollStart - (t.touches[0].clientY - tsy);
+    if ((owned || scrollBox) && t.cancelable) t.preventDefault();
   }, { passive: false });
   el.addEventListener('pointerdown', (e) => {
     if (e.pointerType !== 'touch' || !e.isPrimary) return;
@@ -67,7 +72,8 @@ export function touchCard(el, { onTap, zone, onDrop, canDrag = true, label = '',
       if (ev.pointerId !== e.pointerId) return;
       const dx = ev.clientX - sx, dy = ev.clientY - sy;
       if (!ghost) {
-        if (Math.hypot(dx, dy) < 12) return;
+        if (cancelled || Math.hypot(dx, dy) < 12) return;
+        if (downward && !downDrag(dx, dy)) { cancelled = true; return; }
         if (!draggable()) { cancelled = true; return; }
         start();
       }
@@ -93,7 +99,10 @@ export function touchCard(el, { onTap, zone, onDrop, canDrag = true, label = '',
       tag?.remove();
       document.body.classList.remove('touch-dragging');
       const g = ghost;
-      if (over && ev.type === 'pointerup') { g.remove(); onDrop?.(); return; }
+      const dropped = downward
+        ? !!zoneEl && inside(zoneEl.getBoundingClientRect(), ev.clientX, ev.clientY, pad)
+        : over;
+      if (dropped && ev.type === 'pointerup') { g.remove(); onDrop?.(); return; }
       // not dropped on the zone: the card slides back
       g.classList.add('back');
       g.style.transform = 'none';

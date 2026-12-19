@@ -1390,7 +1390,7 @@ html:not([data-theme="kids"]) .cs-side:is(.is-glyph, .is-plate) .card .ic > :is(
 html:not([data-theme="kids"]) .cs-side .card .atk { display: none; }
 
 /* Compact shop chrome: keep the toolbar, turn order, scrollable shelf and footer in their own rows. */
-@media (max-width: 760px), (max-height: 540px) and (orientation: landscape) {
+@media (max-width: 760px), (max-height: 540px), (max-width: 1100px) and (orientation: portrait), (pointer: coarse) and (max-width: 1100px) {
   html .game.v3 .g-top.match-top :is(.round-chip, .phase-steps, .phase-steps .ps, .menu-btn) {
     border-radius: 12px;
   }
@@ -1398,7 +1398,17 @@ html:not([data-theme="kids"]) .cs-side .card .atk { display: none; }
     min-block-size: 40px;
   }
   html .game.v3 .g-top.match-top .phase-steps .ps { min-block-size: 34px; }
-  .game.v3.screen-shop .shop-screen.shop-v5 { padding-block-end: 0; }
+  .game.v3.screen-shop { grid-template-rows: auto minmax(0, 1fr); min-block-size: 0; }
+  .game.v3.screen-shop .shop-screen.shop-v5 {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    min-inline-size: 0;
+    min-block-size: 0;
+    gap: 5px;
+    padding-block-end: 0;
+    --sw: clamp(72px, min(calc((100vw - 42px) / 3.25), calc((100dvh - 225px) / 4.26)), 132px);
+  }
   .game.v3 .shop-v5 .prep-order {
     flex: none;
     padding-inline: 5px;
@@ -1417,8 +1427,8 @@ html:not([data-theme="kids"]) .cs-side .card .atk { display: none; }
   .shop-v5 .prep-order .m-hp { inset-inline-end: -4px; inset-block-end: -3px; }
 
   .game.v3 .shop-v5 .stall-zone {
-    flex: 1 1 0;
     min-block-size: 0;
+    min-inline-size: 0;
     overflow: auto;
     align-items: safe center;
     justify-content: safe center;
@@ -1429,26 +1439,44 @@ html:not([data-theme="kids"]) .cs-side .card .atk { display: none; }
     position: relative;
     inset: auto;
     z-index: 4;
+    animation: none;
+    transform: none;
+    box-sizing: border-box;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "stats" "actions";
     align-items: center;
     flex: none;
-    gap: 5px;
+    gap: 4px;
     min-inline-size: 0;
-    padding: 2px 3px 0;
+    padding: 4px max(5px, env(safe-area-inset-right)) 2px max(5px, env(safe-area-inset-left));
+    background: linear-gradient(180deg, #1d130ee8, #100b08fa);
+    border-block-start: 1px solid #d2a86460;
+    border-radius: 12px 12px 0 0;
   }
   html .game.v3 .shop-v5 .scr-bottom .prep-hud {
     grid-area: stats;
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
     justify-self: stretch;
     column-gap: clamp(4px, 1.65vw, 10px);
     min-inline-size: 0;
     padding: 0;
   }
-  .shop-v5 .prep-hud .shop-stats { flex-wrap: wrap; row-gap: 4px; }
-  .shop-v5 .prep-hud .me-piles { flex: none; }
+  .shop-v5 .prep-hud .prep-avatar { min-inline-size: 0; width: 44px; min-block-size: 44px; }
+  .shop-v5 .prep-hud .prep-avatar .avatar { --s: 37px !important; }
+  .shop-v5 .prep-hud .shop-stats { flex-wrap: wrap; gap: 4px; }
+  html .game.v3 .shop-v5 .prep-hud .me-piles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(44px, auto));
+    align-items: stretch;
+    column-gap: 2px;
+  }
+  .shop-v5 .prep-hud .pile { min-block-size: 44px; }
+  .shop-v5 .prep-hud .pile, .shop-v5 .shop-end .shop-icon-btn { margin: 0; }
+  .shop-v5 .shop-end .stall-actions { min-width: 0; gap: 3px; flex-wrap: wrap; }
+  .shop-v5 .stall-zone .shop-card[data-touch] { touch-action: pan-x pan-down; }
+  .shop-v5 .stall-zone .shop-card.too-expensive[data-touch] { touch-action: pan-x pan-y; }
   .game.v3 .shop-v5 .scr-bottom .shop-end {
     grid-area: actions;
     display: grid;
@@ -1457,7 +1485,7 @@ html:not([data-theme="kids"]) .cs-side .card .atk { display: none; }
     align-items: center;
     min-inline-size: 0;
   }
-  .game.v3 .shop-v5 .shop-end .btn-leave {
+  .game.v3 .shop-v5 .scr-bottom .shop-end .btn-leave {
     position: static;
     inset: auto;
     justify-self: end;
@@ -1468,6 +1496,22 @@ html:not([data-theme="kids"]) .cs-side .card .atk { display: none; }
     margin: 0;
     white-space: normal;
     text-align: center;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .game.v3.screen-shop .shop-screen.shop-v5 {
+    --sw: clamp(72px, min(calc((100vw - 72px) / 7.6), calc((100dvh - 162px) / 1.42)), 112px);
+  }
+  .game.v3 .shop-v5 .scr-bottom {
+    grid-template-columns: minmax(0, 1fr) minmax(0, max-content);
+    grid-template-areas: "stats actions";
+    column-gap: 10px;
+  }
+}
+@media (max-width: 540px) and (orientation: landscape) {
+  .game.v3 .shop-v5 .scr-bottom {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "stats" "actions";
   }
 }
 @media (max-width: 470px) {
